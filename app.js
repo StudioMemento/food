@@ -2,6 +2,7 @@ import {extraUI,localizeCatalog,locales,allergenWords} from './i18n.js';
 import {initV4} from './v4.js';
 import {initParticles} from './interactions.js';
 import {initHeroInteraction} from './polish.js';
+import {initCatalogPreview} from './catalog-preview.js';
 import { openingState, weeklyRows } from './hours.js';
 import { initExperience } from './experience.js';
 
@@ -26,6 +27,7 @@ const {items,categories}=data;
 const byId = new Map(items.map(item=>[item.id,item]));
 const byCategory = Object.fromEntries(categories.map(cat=>[cat.id,items.filter(item=>item.category===cat.id)]));
 const player=$('#player'),header=$('#topbar'),dock=$('#dock'),rail=$('#thumb-rail');
+const catalogPreview=initCatalogPreview($('#catalog'));
 const cartDialog=$('#cart-dialog'),editDialog=$('#edit-dialog'),infoDialog=$('#info-dialog');
 let group='food',currentCategory='panini',active=null,returnFocus=null,returnScroll=0,revealStamp=0;
 let toastTimer,editKey=null;
@@ -64,16 +66,17 @@ function allergenBadges(item){return `<button class="allergen-badges" data-aller
 function renderCard(item){
  const serving=item.serving?`<p class="card-serving">${esc(item.serving)}${item.category==='vini'?' · '+({it:'al calice',en:'by the glass',de:'pro Glas',fr:'au verre',es:'por copa'}[lang]):''}</p>`:'';
  return `<article class="product-card" id="card-${item.id}">
-   <button class="card-open" data-open="${item.id}" aria-label="${esc(t('see')+' '+name(item))}"><div class="card-photo"><img src="${item.image}" alt="${esc(name(item))}" loading="lazy" decoding="async" width="1254" height="1254"></div></button>
+   <button class="card-open" data-open="${item.id}" aria-label="${esc(t('see')+' '+name(item))}"><div class="card-photo"><img class="card-a" src="${item.cardImage||item.image}" alt="${esc(name(item))}" loading="lazy" decoding="async" width="640" height="640"><img class="card-b" data-src="${item.cardReveal||item.reveal}" alt="" aria-hidden="true" decoding="async" width="640" height="640"></div></button>
    <div class="card-details">
      <button class="card-title" data-open="${item.id}"><h3>${esc(name(item))}</h3></button>
      <div class="card-information">${allergenBadges(item)}<ul class="card-ingredients">${item.ingredients[lang].map(i=>`<li>${esc(i)}</li>`).join('')}</ul>${serving}</div>
-     <div class="card-purchase"><span class="price">${money(item.priceCents)}</span><button class="add-button" data-add="${item.id}" aria-label="${esc(t('addToCart')+': '+name(item))}">${icon('plus')}<span>${t('addToCart')}</span></button></div>
+     <div class="card-purchase"><button class="add-button" data-add="${item.id}" aria-label="${esc(t('addToCart')+': '+name(item))}" title="${esc(t('addToCart'))}">${icon('plus')}<span>${t('addToCart')}</span></button><span class="price">${money(item.priceCents)}</span></div>
    </div>
  </article>`;
 }
 function renderCatalog(){
  $('#catalog').innerHTML=categories.map(c=>`<section class="category-section" data-family="${c.group}" id="${c.id}" aria-labelledby="category-${c.id}"><div class="category-intro"><img class="category-image" src="assets/categories/${c.id}.webp" alt="" loading="lazy" width="1536" height="1024"><img class="category-blur" src="assets/categories/${c.id}.webp" alt="" loading="lazy" width="1536" height="1024"><div class="category-copy shell"><h2 id="category-${c.id}">${esc(c[lang])}</h2><p>${esc(c[lang==='it'?'headlineIt':lang==='en'?'headlineEn':'headline'+lang])}</p><a class="category-enter" href="#grid-${c.id}" aria-label="${esc(t('explore'))}">${icon('down')}</a></div></div><div class="product-grid shell" id="grid-${c.id}">${byCategory[c.id].map(renderCard).join('')}</div></section>`).join('');
+ catalogPreview.refresh();
 }
 function renderDock(){
  const buttons=list=>list.map(c=>`<button class="dock-category ${currentCategory===c.id?'active':''}" data-category="${c.id}" aria-label="${esc(c[lang])}" title="${esc(c[lang])}" ${currentCategory===c.id?'aria-current="true"':''}>${icon(c.icon)}</button>`).join('');
@@ -91,15 +94,14 @@ window.addEventListener('scroll',onScroll,{passive:true});
 function preload(src){const im=new Image();im.src=src;return im.decode().then(()=>im);}
 function openPlayer(id,push=true){
   const item=byId.get(id);if(!item)return;
+  catalogPreview.clear();
   const first=!player.open;
   if(first){returnFocus=document.activeElement;returnScroll=scrollY;player.showModal();player.append($('#ambient-particles'),header,dock);}
   active=item;currentCategory=item.category;group=categories.find(c=>c.id===item.category).group;
   player.classList.remove('revealed');revealStamp++;
   const list=items,index=list.indexOf(item);
-  const transform=item.revealTransform||{scale:1,x:0,y:0};
-  $('#player-content').innerHTML=`<div class="player-copy"><aside class="player-ingredients">${allergenBadges(item)}<ul>${item.ingredients[lang].map(i=>`<li>${esc(i)}</li>`).join('')}</ul></aside><div class="player-heading"><h2 id="player-title">${esc(name(item))}</h2><div class="player-purchase"><span class="price">${money(item.priceCents)}</span><button class="add-button" data-add="${item.id}" aria-label="${esc(t('add')+' '+name(item))}">${icon('plus')}${t('add')}</button></div>${item.serving?`<p class="serving">${esc(item.serving)}${item.category==='vini'?' · '+({it:'al calice',en:'by the glass',de:'pro Glas',fr:'au verre',es:'por copa'}[lang]):''}</p>`:''}</div></div><div class="player-stage ${item.motionOnly?'motion-only':''}" style="--motion-cut:${item.motionCut||0}%;--motion-left:${item.motionLeft||0}%;--anchor:${item.anchorY||85}%;--anchor-clip:${item.anchorClip||78.5714}%;--reveal-scale:${transform.scale};--reveal-scale-y:${transform.scaleY||transform.scale};--reveal-x:${transform.x}%;--reveal-y:${transform.y}%"><div class="stage-images"><img class="player-a" src="${item.image}" alt="${esc(name(item))}" width="1024" height="1024" fetchpriority="high"><img class="player-b" src="${item.reveal}" alt="${esc(name(item))} — ${lang==='it'?'ingredienti in sospensione':'floating ingredients'}" width="1024" height="1024" aria-hidden="true"><img class="player-anchor" src="${item.image}" alt="" aria-hidden="true" width="1024" height="1024"></div><button class="stage-arrow stage-prev" data-product-step="-1" aria-label="${t('previous')}">${icon('left')}</button><button class="stage-arrow stage-next" data-product-step="1" aria-label="${t('next')}">${icon('right')}</button></div>`;
+  $('#player-content').innerHTML=`<div class="player-copy"><aside class="player-ingredients">${allergenBadges(item)}<ul>${item.ingredients[lang].map(i=>`<li>${esc(i)}</li>`).join('')}</ul></aside><div class="player-heading"><h2 id="player-title">${esc(name(item))}</h2><div class="player-purchase"><span class="price">${money(item.priceCents)}</span><button class="add-button" data-add="${item.id}" aria-label="${esc(t('addToCart')+': '+name(item))}" title="${esc(t('addToCart'))}">${icon('plus')}<span>${t('addToCart')}</span></button></div>${item.serving?`<p class="serving">${esc(item.serving)}${item.category==='vini'?' · '+({it:'al calice',en:'by the glass',de:'pro Glas',fr:'au verre',es:'por copa'}[lang]):''}</p>`:''}</div></div><div class="player-stage"><div class="stage-images"><img class="player-a" src="${item.image}" alt="${esc(name(item))}" width="1024" height="1024" fetchpriority="high"><img class="player-b" src="${item.reveal}" alt="${esc(name(item))} — ${lang==='it'?'ingredienti in sospensione':'floating ingredients'}" width="1024" height="1024" aria-hidden="true"></div><button class="stage-arrow stage-prev" data-product-step="-1" aria-label="${t('previous')}">${icon('left')}</button><button class="stage-arrow stage-next" data-product-step="1" aria-label="${t('next')}">${icon('right')}</button></div>`;
   rail.innerHTML=Array.from({length:7},(_,n)=>{if(n===3)return `<button class="reveal-control thumb-center" id="reveal-control" aria-label="${esc(t('reveal'))}" aria-pressed="false">${icon('up')}<span class="sr-only">${t('reveal')}</span></button>`;const i=list[(index+n-3+list.length)%list.length];return `<button class="thumb-button" data-thumb="${i.id}" aria-label="${esc(name(i))}"><img src="${i.thumbnail}" alt="" width="128" height="128" draggable="false"></button>`}).join('');
-  player.classList.toggle('legacy-b',['pulled','straccetti','pepite'].includes(item.id));
   if(first){player.classList.remove('has-interacted');clearTimeout(window.handTimer);window.handTimer=setTimeout(()=>player.classList.add('has-interacted'),4200);}
   renderDock();requestAnimationFrame(fitPlayer);
   $('#player-announcement').textContent=`${name(item)}, ${index+1} ${lang==='it'?'di':'of'} ${list.length}`;
@@ -109,7 +111,12 @@ function openPlayer(id,push=true){
   if(!navigator.connection?.saveData)[list[(index+1)%list.length],list[(index-1+list.length)%list.length]].forEach(x=>preload(x.image).catch(()=>{}));
   preload(item.reveal).catch(()=>{});
 }
-function fitPlayer(){if(active)player.classList.toggle('compact-height',innerHeight<600);}
+function fitPlayer(){
+  if(!active)return;
+  player.classList.toggle('compact-height',innerHeight<600);
+  const nav=$('.dock-islands',dock);
+  if(nav)player.style.setProperty('--dock-clearance',`${Math.ceil(innerHeight-nav.getBoundingClientRect().top)}px`);
+}
 window.addEventListener('resize',()=>{if(active){requestAnimationFrame(fitPlayer);}},{passive:true});
 document.fonts?.ready.then(()=>{if(active)fitPlayer();});
 function closePlayer(back=true){
@@ -131,7 +138,7 @@ $('#player-close').addEventListener('click',()=>closePlayer());
 player.addEventListener('cancel',e=>{e.preventDefault();closePlayer();});
 window.addEventListener('popstate',()=>{const id=location.hash.match(/^#item\/(.+)$/)?.[1];if(id&&byId.has(id))openPlayer(id,false);else closePlayer(false);});
 document.addEventListener('keydown',e=>{if(!active||cartDialog.open||editDialog.open||infoDialog.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft')stepProduct(-1);if(e.key==='ArrowRight')stepProduct(1);if(e.key==='ArrowUp')setReveal(true);if(e.key==='ArrowDown')setReveal(false);}});
-function attachSwipe(el,onSwipe){let start=null,moved=false;el.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button,a,input,textarea,select,label'))return;start={x:e.clientX,y:e.clientY,id:e.pointerId};moved=false;el.setPointerCapture(e.pointerId);});el.addEventListener('pointermove',e=>{if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>10)moved=true;});el.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.2)onSwipe(dx>0?'right':'left');else if(Math.abs(dy)>42&&Math.abs(dy)>Math.abs(dx)*1.2)onSwipe(dy>0?'down':'up');});el.addEventListener('pointercancel',()=>{start=null;moved=false});el.addEventListener('lostpointercapture',()=>{start=null});el.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);}
+function attachSwipe(el,onSwipe){let start=null,moved=false;el.addEventListener('pointerdown',e=>{start=null;moved=false;if(e.button!==0||e.target.closest('button,a,input,textarea,select,label'))return;start={x:e.clientX,y:e.clientY,id:e.pointerId};el.setPointerCapture(e.pointerId);});el.addEventListener('pointermove',e=>{if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>10)moved=true;});el.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.2)onSwipe(dx>0?'right':'left');else if(Math.abs(dy)>42&&Math.abs(dy)>Math.abs(dx)*1.2)onSwipe(dy>0?'down':'up');});el.addEventListener('pointercancel',()=>{start=null;moved=false});el.addEventListener('lostpointercapture',()=>{start=null});el.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);}
 attachSwipe($('#player-content'),direction=>{if(direction==='left')stepProduct(1);if(direction==='right')stepProduct(-1);if(direction==='up')setReveal(true);if(direction==='down')setReveal(false);});
 // The seven-position rail always crosses category boundaries.
 let railDrag=null;
@@ -176,7 +183,7 @@ function showContact(){
 function updateHours(){const state=openingState(config,new Date(),lang);$$('[data-status]').forEach(el=>el.textContent=state.label);$$('[data-status-detail]').forEach(el=>el.textContent=state.detail);$$('.status-light').forEach(el=>{el.classList.toggle('open',state.open);el.classList.toggle('closed',!state.open)});$('#hours').innerHTML=weeklyRows(config,new Date(),lang).map(row=>`<div class="hours-row ${row.today?'today':''}"><span>${row.day}</span><span>${row.hours}</span></div>`).join('');}
 setInterval(()=>{if(!document.hidden)updateHours()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateHours()});
 
-const slides=[{"image": "assets/venue/v5/exterior-v5.png", "it": "La serata comincia fuori.", "en": "Your evening begins here.", "de": "Hier beginnt dein Abend.", "fr": "La soirée commence ici.", "es": "La noche empieza aquí."}, {"image": "assets/venue/venue-01.webp", "it": "Il nostro bancone.", "en": "Our bar.", "de": "Unsere Bar.", "fr": "Notre comptoir.", "es": "Nuestra barra."}, {"image": "assets/venue/v4/communal-v4.png", "it": "C’è posto per tutti.", "en": "Room for everyone.", "de": "Platz für alle.", "fr": "De la place pour tous.", "es": "Hay sitio para todos."}, {"image": "assets/venue/venue-06.png", "it": "Il tuo solito. Fatto bene.", "en": "Your usual. Done right.", "de": "Dein Lieblingsdrink.", "fr": "Comme d’habitude.", "es": "Lo de siempre."}, {"image": "assets/venue/v4/welcome-v4.png", "it": "Entra, sei nel posto giusto.", "en": "Come in. You belong here.", "de": "Komm rein.", "fr": "Entrez, vous êtes chez vous.", "es": "Entra, estás en tu sitio."}, {"image": "assets/venue/venue-05.png", "it": "La compagnia giusta.", "en": "Good company.", "de": "Gute Gesellschaft.", "fr": "En bonne compagnie.", "es": "Buena compañía."}, {"image": "assets/venue/v4/kitchen-v4.png", "it": "Dove tutto prende gusto.", "en": "Where the flavour begins.", "de": "Hier beginnt der Geschmack.", "fr": "Là où le goût prend vie.", "es": "Donde nace el sabor."}, {"image": "assets/venue/v4/details-v4.png", "it": "I dettagli fanno la serata.", "en": "It’s all in the details.", "de": "Die kleinen Details.", "fr": "Le sens du détail.", "es": "Todo está en los detalles."}, {"image": "assets/venue/venue-04.webp", "it": "Ancora un po’.", "en": "A little longer.", "de": "Noch ein bisschen.", "fr": "Encore un peu.", "es": "Un rato más."}];
+const slides=[{"image": "assets/venue/v5/exterior-v5.webp", "it": "La serata comincia fuori.", "en": "Your evening begins here.", "de": "Hier beginnt dein Abend.", "fr": "La soirée commence ici.", "es": "La noche empieza aquí."}, {"image": "assets/venue/venue-01.webp", "it": "Il nostro bancone.", "en": "Our bar.", "de": "Unsere Bar.", "fr": "Notre comptoir.", "es": "Nuestra barra."}, {"image": "assets/venue/v4/communal-v4.webp", "it": "C’è posto per tutti.", "en": "Room for everyone.", "de": "Platz für alle.", "fr": "De la place pour tous.", "es": "Hay sitio para todos."}, {"image": "assets/venue/venue-06.webp", "it": "Il tuo solito. Fatto bene.", "en": "Your usual. Done right.", "de": "Dein Lieblingsdrink.", "fr": "Comme d’habitude.", "es": "Lo de siempre."}, {"image": "assets/venue/v4/welcome-v4.webp", "it": "Entra, sei nel posto giusto.", "en": "Come in. You belong here.", "de": "Komm rein.", "fr": "Entrez, vous êtes chez vous.", "es": "Entra, estás en tu sitio."}, {"image": "assets/venue/venue-05.webp", "it": "La compagnia giusta.", "en": "Good company.", "de": "Gute Gesellschaft.", "fr": "En bonne compagnie.", "es": "Buena compañía."}, {"image": "assets/venue/v4/kitchen-v4.webp", "it": "Dove tutto prende gusto.", "en": "Where the flavour begins.", "de": "Hier beginnt der Geschmack.", "fr": "Là où le goût prend vie.", "es": "Donde nace el sabor."}, {"image": "assets/venue/v4/details-v4.webp", "it": "I dettagli fanno la serata.", "en": "It’s all in the details.", "de": "Die kleinen Details.", "fr": "Le sens du détail.", "es": "Todo está en los detalles."}, {"image": "assets/venue/venue-04.webp", "it": "Ancora un po’.", "en": "A little longer.", "de": "Noch ein bisschen.", "fr": "Encore un peu.", "es": "Un rato más."}];
 let slide=0,elapsed=0,lastTick=0,galleryVisible=false,galleryPaused=reduced.matches,galleryToken=0;
 const duration=6500;
 function renderDots(){$('#gallery-dots').innerHTML=slides.map((_,index)=>`<button class="gallery-dot ${index===slide?'active':''}" data-gallery="${index}" aria-label="${t('photo')} ${index+1}" ${index===slide?'aria-current="true"':''}><span class="dot-fill"></span></button>`).join('');}

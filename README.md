@@ -1,56 +1,70 @@
-# Memento Food · V5
+# Memento Food · V6
 
-Polish del 5 ottobre 2026, successivo alla V4.
+Revisione del 15 ottobre 2026 sulla V5, verificata identica alla build pubblicata su mementofood.vercel.app al momento del lavoro.
 
-## Vercel
+## Avvio e Vercel
 
-Sito statico completo. La cartella con `index.html` è la root del progetto: preset **Other**, nessun comando di build. Immagini e font inclusi. Per provarlo in locale: `python -m http.server 8000`, quindi `http://localhost:8000`. I dati JSON richiedono HTTP; non aprire direttamente `index.html` con `file://`.
+Sito statico completo, con immagini e font locali. La cartella che contiene `index.html` è la root del progetto: su Vercel usare il preset **Other**, senza comando di build e senza sottocartella di output. Per la prova locale: `python3 -m http.server 8000`, poi aprire `http://localhost:8000`. Non aprire l’HTML con `file://`: il catalogo usa JSON caricati tramite HTTP.
 
-## Correzioni V5
+## Layout del riferimento
 
-- Home nera e minimale, grande logo Memento Food con luce e inclinazione leggere che seguono mouse e touch. Due sole azioni: «Esplora il menù» e «Prenota un tavolo». Stato aperto/chiuso integrato sotto le azioni e aggiornato secondo gli orari.
-- Catalogo: titolo, allergeni e ingredienti a sinistra; prezzo sopra «+ Aggiungi al carrello» in basso a destra. Su mobile rimangono due colonne e ogni card porta prezzo e pulsante sotto gli ingredienti, sempre a destra, senza sovrapposizioni. La chiusura del player con mouse o touch non lascia un contorno sulle fotografie; il focus da tastiera resta visibile.
-- Popup allergeni senza scorrimento orizzontale e con sfondo oscurato e sfocato. Allergeni presenti in giallo, più grandi e in grassetto; gli altri in grigio e più leggeri. X più grande, senza cerchio. Quindicesima voce con asterisco e chiusura «Per ulteriori informazioni, chiedere al personale».
-- Player: A e B condividono lo stesso riquadro, senza ricomposizione del layout né scroll automatico. La foto rimane protagonista: 80dvh in orizzontale, 100vw in verticale; sui dispositivi orizzontali con altezza ≤600 px il riquadro si adatta allo spazio disponibile per non tagliare il soggetto. In verticale gli ingredienti possono sovrapporsi alla foto aperta. Tre miniature per lato, opacità ridotta, dissolvenza ai margini, freccia centrale a tre quarti dell’altezza e spazio libero sopra la navbar. Invito swipe al centro dello schermo, nascosto alla prima interazione o dopo circa quattro secondi.
-- Selettore lingue a capsula, ispirato al riferimento Via Roma: IT, EN, DE, FR, ES. Selezione dorata animata, navigazione anche da tastiera, lingua memorizzata. Icona chiamata allineata alla capsula.
-- Contatto Memento Studio: **+39 328 545 4661**, visibile e cliccabile nel popup, configurato in `config.json`.
-- Nuovo esterno generato usando l’archviz come riferimento: edificio basso in mattoni, acciaio nero, vetrate e terrazza; nessuna persona. Sostituito nella gallery, nella foto collegata a Maps e nel relativo post social. Prompt in `IMAGE_NOTES_V5.md`.
+- Catalogo a tre colonne da 1024 px e a due colonne sotto 1024 px. Foto quadrate, titolo, allergeni, ingredienti e riga finale con pulsante «+» a sinistra e prezzo a destra. Titoli, informazioni e azioni condividono le righe della griglia: i prezzi della stessa riga restano allineati anche con liste di ingredienti diverse. Fallback senza CSS subgrid incluso.
+- Il pulsante compatto conserva il nome accessibile «Aggiungi al carrello» e il tooltip nelle cinque lingue.
+- A e B occupano lo stesso riquadro, senza zoom, ritagli diversi o spostamenti quando cambia lo stato.
+- Nel player allergeni e ingredienti rimangono a sinistra; nome, prezzo e «+» a destra. La foto si adatta a larghezza e altezza disponibili, con un limite di 80dvh in orizzontale e 100vw in verticale. Sui viewport corti si riduce per lasciare visibili i controlli. Gli ingredienti possono sovrapporsi alla foto B, come nel riferimento, senza ricomporre la pagina.
+- Tre miniature per lato e freccia centrale sopra la navbar. La distanza viene calcolata sulla sua altezza reale, compresa la safe area. La freccia centrale rimane a tre quarti dell’altezza delle miniature.
 
-## Funzioni mantenute
+## Interazioni A/B nel catalogo
 
-72 prodotti in un unico ciclo nel player, categoria attiva sincronizzata, carrello con personalizzazione. Introduzioni di categoria a tutto viewport e gallery del locale con nove scene. Navbar in vetro e particelle reattive ai margini. Header e bordo inferiore usano blur progressivo senza una tinta scura aggiunta; l’oscuramento richiesto si applica solo al popup allergeni. Sullo sfondo nero del player il blur superiore è disattivato per mantenere nitida la foto.
+| Azione | Comportamento |
+| --- | --- |
+| Hover mouse | Mostra B; all’uscita torna A |
+| Click breve / tap breve | Apre il player |
+| Pressione di circa 230 ms | Mostra B |
+| Pressione e trascinamento tra le foto | Mostra B della card sotto il puntatore o il dito |
+| Rilascio touch | Torna A, senza aprire accidentalmente il player |
+| Scorrimento verticale touch | Mantiene lo scroll nativo della pagina |
+| Focus da tastiera | Mostra B; Invio apre il player |
 
-Prenotazione con 21 tavoli da 2 a 20 posti, disponibilità simulate, scelta per data oppure tavolo, conferma e occupazione dello slot, persistenza e cancellazione. Tre flussi social con autoplay continuo, drag mouse e swipe touch: otto post Instagram, sei recensioni Google e sei Tripadvisor. Chiusura con logo, location collegata a Maps, Piazza Trento 12, orari e contatti.
+Le B vengono preparate solo vicino al viewport; con risparmio dati attivo vengono caricate all’interazione. Una B non ancora disponibile lascia visibile A. Il player conserva swipe su/giù, frecce, tastiera e navigazione continua tra tutte le categorie. È stato corretto il click sulle frecce che poteva essere ignorato dopo uno swipe.
 
 ## Padding e breakpoint
 
-Un’unica variabile `--page-pad` governa header, hero, introduzioni, catalogo, testo e frecce del player, prenotazione, social e chiusura. Le foto a tutta larghezza sono l’eccezione intenzionale.
+`--page-pad` governa header, catalogo, testo e frecce del player e le altre sezioni. Le fotografie a tutta larghezza sono l’eccezione intenzionale.
 
-| Larghezza | Margine laterale |
-| --- | --- |
-| 320–599 px | 20 px |
-| 600–1023 px | 32 px |
-| Da 1024 px | 5vw, minimo 40 px e massimo 80 px |
-| Schermi ampi | Contenuto massimo 1440 px, centrato |
+| Larghezza | Margine laterale | Colonne catalogo |
+| --- | --- | --- |
+| 320–599 px | 20 px | 2 |
+| 600–1023 px | 32 px | 2 |
+| Da 1024 px | 5vw, minimo 40 px e massimo 80 px | 3 |
+| Schermi ampi | Contenuto massimo 1440 px, centrato | 3 |
 
-La navbar e la distanza dalle miniature rispettano il safe area inferiore. Su telefoni piccoli la X del player occupa una riga dedicata sotto l’header, evitando collisioni con le cinque lingue.
+In verticale la X ha una riga sotto l’header. Regole specifiche per verticale con altezza ≤700 px e orizzontale con altezza ≤600 px. Animazioni e dissolvenze rispettano `prefers-reduced-motion`.
 
-## Asset e struttura
+## Immagini WebP
 
-72 PNG A e 69 PNG B originali conservati senza ricompressione. Le tre viste B assenti nell’archivio (`pulled`, `straccetti`, `pepite`) mantengono i WebP precedenti. Abbinamenti in `asset-mapping.json`. Per il futuro passaggio a WebP cambiare `image`, `reveal`, `thumbnail` in `catalog.json`.
+Tutte le 169 immagini raster della V5 sono ora WebP. Logo e favicon rimangono SVG per mantenerli vettoriali; i font non cambiano. Nel pacchetto non sono presenti PNG o JPEG.
 
-`app.js` gestisce catalogo, player, popup, carrello e lingue. `v4.js` conserva prenotazione e social; `polish.js` anima il logo. I fogli precedenti rimangono la base visiva, `v5.css` contiene le correzioni di questa revisione. Fotografie del locale in `assets/venue/v4` e `assets/venue/v5`; prompt e provenienza nei relativi file `IMAGE_NOTES`.
+- Immagini complete per il player, qualità WebP 90.
+- 144 immagini A/B da 640 px per le card, qualità 88.
+- 72 miniature da 256 px per rail e carrello, qualità 88.
+- Totale immagini, comprese le varianti: **192.576.648 → 28.453.386 byte**, riduzione **85,22%**.
+- Le 385 immagini WebP finali sono state decodificate e verificate. Ogni riferimento del catalogo punta a un file esistente.
 
-Lingue: IT, EN, DE, FR, ES, inclusi social, gallery e allergeni. Nomi e ingredienti seguono le traduzioni disponibili nel catalogo; informative privacy estese in IT/EN.
+Corrette le B di **Pulled bites, Straccetti, Pepite e Fondente**. Le prime tre usavano ancora asset della composizione precedente; Fondente aveva un PNG incompleto. Le quattro B sono state rigenerate usando le rispettive A come riferimento per piatto, prospettiva, ingredienti e luce. Tutte le A sono conservate nella composizione originale e convertite di formato. Prompt in `IMAGE_NOTES_V6.md`; corrispondenze e provenienza in `asset-mapping.json`; misure in `image-optimization.json`.
 
-## Dati operativi
+## Struttura
 
-Orari in `config.json`: lunedì chiuso; martedì–giovedì 18:00–00:00; venerdì–domenica 18:00–02:00. Fuso Europe/Rome, con gestione oltre mezzanotte.
+`app.js` gestisce catalogo, player, popup, carrello e lingue. `catalog-preview.js` gestisce hover, hold, trascinamento e caricamento delle B. `v6.css` contiene la griglia e la geometria responsive di questa revisione, applicate dopo i fogli precedenti. `v4.js`, `booking.js`, `experience.js`, `interactions.js`, `polish.js` e `hours.js` mantengono le funzioni già presenti. `catalog.json` distingue `image`, `reveal`, `cardImage`, `cardReveal` e `thumbnail`.
 
-Carrello, recensioni, disponibilità e prenotazioni sono dimostrativi. Non partono ordini, prenotazioni o messaggi. Le prenotazioni bloccano gli slot nello stesso browser; un servizio reale richiede un backend condiviso. Il popup contatti usa il numero dello studio fornito e il link `tel:` si attiva soltanto quando viene selezionato.
+## Funzioni mantenute
 
-Il link Maps cerca «Memento Studio Piazza Trento 12»; nessuna città è stata inventata. La foto rappresenta il locale immaginario della demo.
+72 prodotti in un unico ciclo, categoria attiva sincronizzata e carrello personalizzabile. Home minimale interattiva, cinque lingue IT/EN/DE/FR/ES, allergeni, gallery a nove scene, navbar in vetro, particelle, tre flussi social trascinabili e chiusura con location.
+
+Prenotazione dimostrativa con 21 tavoli, disponibilità simulate, scelta per data oppure tavolo, conferma, persistenza e cancellazione. Non vengono inviati ordini o prenotazioni; per un uso reale serve un backend condiviso. Le fotografie rappresentano il locale immaginario della demo.
+
+Contatto: **+39 328 545 4661**. Orari in `config.json`: lunedì chiuso; martedì–giovedì 18:00–00:00; venerdì–domenica 18:00–02:00, fuso Europe/Rome. Il link Maps cerca «Memento Studio Piazza Trento 12».
 
 ## Verifica
 
-Controlli funzionali e viewport in `verification.json`. Il pacchetto include tutto il necessario per il rendering e non richiede dipendenze di sviluppo. Maps, telefono, email e sito dello studio si aprono solo su richiesta dell’utente.
+Controlli in Chromium con otto viewport, da 320×568 a 1920×1080, incluse modalità verticale e orizzontale. Verificati geometria A/B invariata, colonne, allineamento delle card, assenza di overflow, distanza rail/navbar, hover, drag mouse, sequenze touch emulate, scroll verticale, tastiera, riduzione del movimento, cambio lingua, allergeni e aggiunta al carrello. Risultati in `verification.json`. Non si tratta di una prova su dispositivi fisici.

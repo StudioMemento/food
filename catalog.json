@@ -136,9 +136,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/brace-a.png",
-      "reveal": "assets/menu/brace-b.png",
-      "thumbnail": "assets/menu/brace-a.png"
+      "image": "assets/menu/brace-a.webp",
+      "reveal": "assets/menu/brace-b.webp",
+      "thumbnail": "assets/menu/thumbs/brace.webp",
+      "cardImage": "assets/menu/cards/brace-a.webp",
+      "cardReveal": "assets/menu/cards/brace-b.webp"
     },
     {
       "id": "fondente",
@@ -174,9 +176,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/fondente-a.png",
-      "reveal": "assets/menu/fondente-b.png",
-      "thumbnail": "assets/menu/fondente-a.png"
+      "image": "assets/menu/fondente-a.webp",
+      "reveal": "assets/menu/fondente-b-v6.webp",
+      "thumbnail": "assets/menu/thumbs/fondente.webp",
+      "cardImage": "assets/menu/cards/fondente-a.webp",
+      "cardReveal": "assets/menu/cards/fondente-b.webp"
     },
     {
       "id": "carbonara",
@@ -213,9 +217,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/carbonara-a.png",
-      "reveal": "assets/menu/carbonara-b.png",
-      "thumbnail": "assets/menu/carbonara-a.png"
+      "image": "assets/menu/carbonara-a.webp",
+      "reveal": "assets/menu/carbonara-b.webp",
+      "thumbnail": "assets/menu/thumbs/carbonara.webp",
+      "cardImage": "assets/menu/cards/carbonara-a.webp",
+      "cardReveal": "assets/menu/cards/carbonara-b.webp"
     },
     {
       "id": "essenziale",
@@ -253,9 +259,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/essenziale-a.png",
-      "reveal": "assets/menu/essenziale-b.png",
-      "thumbnail": "assets/menu/essenziale-a.png"
+      "image": "assets/menu/essenziale-a.webp",
+      "reveal": "assets/menu/essenziale-b.webp",
+      "thumbnail": "assets/menu/thumbs/essenziale.webp",
+      "cardImage": "assets/menu/cards/essenziale-a.webp",
+      "cardReveal": "assets/menu/cards/essenziale-b.webp"
     },
     {
       "id": "velvet",
@@ -295,9 +303,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/velvet-a.png",
-      "reveal": "assets/menu/velvet-b.png",
-      "thumbnail": "assets/menu/velvet-a.png"
+      "image": "assets/menu/velvet-a.webp",
+      "reveal": "assets/menu/velvet-b.webp",
+      "thumbnail": "assets/menu/thumbs/velvet.webp",
+      "cardImage": "assets/menu/cards/velvet-a.webp",
+      "cardReveal": "assets/menu/cards/velvet-b.webp"
     },
     {
       "id": "affumicato",
@@ -335,9 +345,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/affumicato-a.png",
-      "reveal": "assets/menu/affumicato-b.png",
-      "thumbnail": "assets/menu/affumicato-a.png"
+      "image": "assets/menu/affumicato-a.webp",
+      "reveal": "assets/menu/affumicato-b.webp",
+      "thumbnail": "assets/menu/thumbs/affumicato.webp",
+      "cardImage": "assets/menu/cards/affumicato-a.webp",
+      "cardReveal": "assets/menu/cards/affumicato-b.webp"
     },
     {
       "id": "cipolla-rossa",
@@ -373,9 +385,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/cipolla-rossa-a.png",
-      "reveal": "assets/menu/cipolla-rossa-b.png",
-      "thumbnail": "assets/menu/cipolla-rossa-a.png"
+      "image": "assets/menu/cipolla-rossa-a.webp",
+      "reveal": "assets/menu/cipolla-rossa-b.webp",
+      "thumbnail": "assets/menu/thumbs/cipolla-rossa.webp",
+      "cardImage": "assets/menu/cards/cipolla-rossa-a.webp",
+      "cardReveal": "assets/menu/cards/cipolla-rossa-b.webp"
     },
     {
       "id": "mediterraneo",
@@ -411,9 +425,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/mediterraneo-a.png",
-      "reveal": "assets/menu/mediterraneo-b.png",
-      "thumbnail": "assets/menu/mediterraneo-a.png"
+      "image": "assets/menu/mediterraneo-a.webp",
+      "reveal": "assets/menu/mediterraneo-b.webp",
+      "thumbnail": "assets/menu/thumbs/mediterraneo.webp",
+      "cardImage": "assets/menu/cards/mediterraneo-a.webp",
+      "cardReveal": "assets/menu/cards/mediterraneo-b.webp"
     },
     {
       "id": "avocado",
@@ -451,9 +467,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/avocado-a.png",
-      "reveal": "assets/menu/avocado-b.png",
-      "thumbnail": "assets/menu/avocado-a.png"
+      "image": "assets/menu/avocado-a.webp",
+      "reveal": "assets/menu/avocado-b.webp",
+      "thumbnail": "assets/menu/thumbs/avocado.webp",
+      "cardImage": "assets/menu/cards/avocado-a.webp",
+      "cardReveal": "assets/menu/cards/avocado-b.webp"
     },
     {
       "id": "oro-speziato",
@@ -489,9 +507,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/oro-speziato-a.png",
-      "reveal": "assets/menu/oro-speziato-b.png",
-      "thumbnail": "assets/menu/oro-speziato-a.png"
+      "image": "assets/menu/oro-speziato-a.webp",
+      "reveal": "assets/menu/oro-speziato-b.webp",
+      "thumbnail": "assets/menu/thumbs/oro-speziato.webp",
+      "cardImage": "assets/menu/cards/oro-speziato-a.webp",
+      "cardReveal": "assets/menu/cards/oro-speziato-b.webp"
     },
     {
       "id": "piccante",
@@ -526,9 +546,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/piccante-a.png",
-      "reveal": "assets/menu/piccante-b.png",
-      "thumbnail": "assets/menu/piccante-a.png"
+      "image": "assets/menu/piccante-a.webp",
+      "reveal": "assets/menu/piccante-b.webp",
+      "thumbnail": "assets/menu/thumbs/piccante.webp",
+      "cardImage": "assets/menu/cards/piccante-a.webp",
+      "cardReveal": "assets/menu/cards/piccante-b.webp"
     },
     {
       "id": "orto",
@@ -570,9 +592,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/orto-a.png",
-      "reveal": "assets/menu/orto-b.png",
-      "thumbnail": "assets/menu/orto-a.png"
+      "image": "assets/menu/orto-a.webp",
+      "reveal": "assets/menu/orto-b.webp",
+      "thumbnail": "assets/menu/thumbs/orto.webp",
+      "cardImage": "assets/menu/cards/orto-a.webp",
+      "cardReveal": "assets/menu/cards/orto-b.webp"
     },
     {
       "id": "costine",
@@ -602,9 +626,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/costine-a.png",
-      "reveal": "assets/menu/costine-b.png",
-      "thumbnail": "assets/menu/costine-a.png"
+      "image": "assets/menu/costine-a.webp",
+      "reveal": "assets/menu/costine-b.webp",
+      "thumbnail": "assets/menu/thumbs/costine.webp",
+      "cardImage": "assets/menu/cards/costine-a.webp",
+      "cardReveal": "assets/menu/cards/costine-b.webp"
     },
     {
       "id": "galletto",
@@ -635,9 +661,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/galletto-a.png",
-      "reveal": "assets/menu/galletto-b.png",
-      "thumbnail": "assets/menu/galletto-a.png"
+      "image": "assets/menu/galletto-a.webp",
+      "reveal": "assets/menu/galletto-b.webp",
+      "thumbnail": "assets/menu/thumbs/galletto.webp",
+      "cardImage": "assets/menu/cards/galletto-a.webp",
+      "cardReveal": "assets/menu/cards/galletto-b.webp"
     },
     {
       "id": "merluzzo",
@@ -667,9 +695,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/merluzzo-a.png",
-      "reveal": "assets/menu/merluzzo-b.png",
-      "thumbnail": "assets/menu/merluzzo-a.png"
+      "image": "assets/menu/merluzzo-a.webp",
+      "reveal": "assets/menu/merluzzo-b.webp",
+      "thumbnail": "assets/menu/thumbs/merluzzo.webp",
+      "cardImage": "assets/menu/cards/merluzzo-a.webp",
+      "cardReveal": "assets/menu/cards/merluzzo-b.webp"
     },
     {
       "id": "cotoletta",
@@ -699,9 +729,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/cotoletta-a.png",
-      "reveal": "assets/menu/cotoletta-b.png",
-      "thumbnail": "assets/menu/cotoletta-a.png"
+      "image": "assets/menu/cotoletta-a.webp",
+      "reveal": "assets/menu/cotoletta-b.webp",
+      "thumbnail": "assets/menu/thumbs/cotoletta.webp",
+      "cardImage": "assets/menu/cards/cotoletta-a.webp",
+      "cardReveal": "assets/menu/cards/cotoletta-b.webp"
     },
     {
       "id": "griglia",
@@ -728,9 +760,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/griglia-a.png",
-      "reveal": "assets/menu/griglia-b.png",
-      "thumbnail": "assets/menu/griglia-a.png"
+      "image": "assets/menu/griglia-a.webp",
+      "reveal": "assets/menu/griglia-b.webp",
+      "thumbnail": "assets/menu/thumbs/griglia.webp",
+      "cardImage": "assets/menu/cards/griglia-a.webp",
+      "cardReveal": "assets/menu/cards/griglia-b.webp"
     },
     {
       "id": "insalata",
@@ -766,9 +800,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/insalata-a.png",
-      "reveal": "assets/menu/insalata-b.png",
-      "thumbnail": "assets/menu/insalata-a.png"
+      "image": "assets/menu/insalata-a.webp",
+      "reveal": "assets/menu/insalata-b.webp",
+      "thumbnail": "assets/menu/thumbs/insalata.webp",
+      "cardImage": "assets/menu/cards/insalata-a.webp",
+      "cardReveal": "assets/menu/cards/insalata-b.webp"
     },
     {
       "id": "burrito",
@@ -806,9 +842,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/burrito-a.png",
-      "reveal": "assets/menu/burrito-b.png",
-      "thumbnail": "assets/menu/burrito-a.png"
+      "image": "assets/menu/burrito-a.webp",
+      "reveal": "assets/menu/burrito-b.webp",
+      "thumbnail": "assets/menu/thumbs/burrito.webp",
+      "cardImage": "assets/menu/cards/burrito-a.webp",
+      "cardReveal": "assets/menu/cards/burrito-b.webp"
     },
     {
       "id": "quesadilla",
@@ -840,9 +878,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/quesadilla-a.png",
-      "reveal": "assets/menu/quesadilla-b.png",
-      "thumbnail": "assets/menu/quesadilla-a.png"
+      "image": "assets/menu/quesadilla-a.webp",
+      "reveal": "assets/menu/quesadilla-b.webp",
+      "thumbnail": "assets/menu/thumbs/quesadilla.webp",
+      "cardImage": "assets/menu/cards/quesadilla-a.webp",
+      "cardReveal": "assets/menu/cards/quesadilla-b.webp"
     },
     {
       "id": "tartare",
@@ -877,9 +917,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/tartare-a.png",
-      "reveal": "assets/menu/tartare-b.png",
-      "thumbnail": "assets/menu/tartare-a.png"
+      "image": "assets/menu/tartare-a.webp",
+      "reveal": "assets/menu/tartare-b.webp",
+      "thumbnail": "assets/menu/thumbs/tartare.webp",
+      "cardImage": "assets/menu/cards/tartare-a.webp",
+      "cardReveal": "assets/menu/cards/tartare-b.webp"
     },
     {
       "id": "risotto",
@@ -911,9 +953,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/risotto-a.png",
-      "reveal": "assets/menu/risotto-b.png",
-      "thumbnail": "assets/menu/risotto-a.png"
+      "image": "assets/menu/risotto-a.webp",
+      "reveal": "assets/menu/risotto-b.webp",
+      "thumbnail": "assets/menu/thumbs/risotto.webp",
+      "cardImage": "assets/menu/cards/risotto-a.webp",
+      "cardReveal": "assets/menu/cards/risotto-b.webp"
     },
     {
       "id": "tagliata",
@@ -942,9 +986,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/tagliata-a.png",
-      "reveal": "assets/menu/tagliata-b.png",
-      "thumbnail": "assets/menu/tagliata-a.png"
+      "image": "assets/menu/tagliata-a.webp",
+      "reveal": "assets/menu/tagliata-b.webp",
+      "thumbnail": "assets/menu/thumbs/tagliata.webp",
+      "cardImage": "assets/menu/cards/tagliata-a.webp",
+      "cardReveal": "assets/menu/cards/tagliata-b.webp"
     },
     {
       "id": "polpo",
@@ -976,9 +1022,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/polpo-a.png",
-      "reveal": "assets/menu/polpo-b.png",
-      "thumbnail": "assets/menu/polpo-a.png"
+      "image": "assets/menu/polpo-a.webp",
+      "reveal": "assets/menu/polpo-b.webp",
+      "thumbnail": "assets/menu/thumbs/polpo.webp",
+      "cardImage": "assets/menu/cards/polpo-a.webp",
+      "cardReveal": "assets/menu/cards/polpo-b.webp"
     },
     {
       "id": "anelli",
@@ -1005,9 +1053,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/anelli-a.png",
-      "reveal": "assets/menu/anelli-b.png",
-      "thumbnail": "assets/menu/anelli-a.png"
+      "image": "assets/menu/anelli-a.webp",
+      "reveal": "assets/menu/anelli-b.webp",
+      "thumbnail": "assets/menu/thumbs/anelli.webp",
+      "cardImage": "assets/menu/cards/anelli-a.webp",
+      "cardReveal": "assets/menu/cards/anelli-b.webp"
     },
     {
       "id": "olive",
@@ -1043,9 +1093,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/olive-a.png",
-      "reveal": "assets/menu/olive-b.png",
-      "thumbnail": "assets/menu/olive-a.png"
+      "image": "assets/menu/olive-a.webp",
+      "reveal": "assets/menu/olive-b.webp",
+      "thumbnail": "assets/menu/thumbs/olive.webp",
+      "cardImage": "assets/menu/cards/olive-a.webp",
+      "cardReveal": "assets/menu/cards/olive-b.webp"
     },
     {
       "id": "patate",
@@ -1070,9 +1122,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/patate-a.png",
-      "reveal": "assets/menu/patate-b.png",
-      "thumbnail": "assets/menu/patate-a.png"
+      "image": "assets/menu/patate-a.webp",
+      "reveal": "assets/menu/patate-b.webp",
+      "thumbnail": "assets/menu/thumbs/patate.webp",
+      "cardImage": "assets/menu/cards/patate-a.webp",
+      "cardReveal": "assets/menu/cards/patate-b.webp"
     },
     {
       "id": "jalapeno",
@@ -1103,9 +1157,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/jalapeno-a.png",
-      "reveal": "assets/menu/jalapeno-b.png",
-      "thumbnail": "assets/menu/jalapeno-a.png"
+      "image": "assets/menu/jalapeno-a.webp",
+      "reveal": "assets/menu/jalapeno-b.webp",
+      "thumbnail": "assets/menu/thumbs/jalapeno.webp",
+      "cardImage": "assets/menu/cards/jalapeno-a.webp",
+      "cardReveal": "assets/menu/cards/jalapeno-b.webp"
     },
     {
       "id": "pulled",
@@ -1136,9 +1192,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/pulled-a.png",
-      "reveal": "assets/menu/pulled-b.webp",
-      "thumbnail": "assets/menu/pulled-a.png"
+      "image": "assets/menu/pulled-a.webp",
+      "reveal": "assets/menu/pulled-b-v6.webp",
+      "thumbnail": "assets/menu/thumbs/pulled.webp",
+      "cardImage": "assets/menu/cards/pulled-a.webp",
+      "cardReveal": "assets/menu/cards/pulled-b.webp"
     },
     {
       "id": "straccetti",
@@ -1167,9 +1225,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/straccetti-a.png",
-      "reveal": "assets/menu/straccetti-b.webp",
-      "thumbnail": "assets/menu/straccetti-a.png"
+      "image": "assets/menu/straccetti-a.webp",
+      "reveal": "assets/menu/straccetti-b-v6.webp",
+      "thumbnail": "assets/menu/thumbs/straccetti.webp",
+      "cardImage": "assets/menu/cards/straccetti-a.webp",
+      "cardReveal": "assets/menu/cards/straccetti-b.webp"
     },
     {
       "id": "pepite",
@@ -1197,9 +1257,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/pepite-a.png",
-      "reveal": "assets/menu/pepite-b.webp",
-      "thumbnail": "assets/menu/pepite-a.png"
+      "image": "assets/menu/pepite-a.webp",
+      "reveal": "assets/menu/pepite-b-v6.webp",
+      "thumbnail": "assets/menu/thumbs/pepite.webp",
+      "cardImage": "assets/menu/cards/pepite-a.webp",
+      "cardReveal": "assets/menu/cards/pepite-b.webp"
     },
     {
       "id": "fagiolini",
@@ -1226,9 +1288,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/fagiolini-a.png",
-      "reveal": "assets/menu/fagiolini-b.png",
-      "thumbnail": "assets/menu/fagiolini-a.png"
+      "image": "assets/menu/fagiolini-a.webp",
+      "reveal": "assets/menu/fagiolini-b.webp",
+      "thumbnail": "assets/menu/thumbs/fagiolini.webp",
+      "cardImage": "assets/menu/cards/fagiolini-a.webp",
+      "cardReveal": "assets/menu/cards/fagiolini-b.webp"
     },
     {
       "id": "alette",
@@ -1255,9 +1319,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/alette-a.png",
-      "reveal": "assets/menu/alette-b.png",
-      "thumbnail": "assets/menu/alette-a.png"
+      "image": "assets/menu/alette-a.webp",
+      "reveal": "assets/menu/alette-b.webp",
+      "thumbnail": "assets/menu/thumbs/alette.webp",
+      "cardImage": "assets/menu/cards/alette-a.webp",
+      "cardReveal": "assets/menu/cards/alette-b.webp"
     },
     {
       "id": "corn-dog",
@@ -1288,9 +1354,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/corn-dog-a.png",
-      "reveal": "assets/menu/corn-dog-b.png",
-      "thumbnail": "assets/menu/corn-dog-a.png"
+      "image": "assets/menu/corn-dog-a.webp",
+      "reveal": "assets/menu/corn-dog-b.webp",
+      "thumbnail": "assets/menu/thumbs/corn-dog.webp",
+      "cardImage": "assets/menu/cards/corn-dog-a.webp",
+      "cardReveal": "assets/menu/cards/corn-dog-b.webp"
     },
     {
       "id": "condivisione",
@@ -1324,9 +1392,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/condivisione-a.png",
-      "reveal": "assets/menu/condivisione-b.png",
-      "thumbnail": "assets/menu/condivisione-a.png"
+      "image": "assets/menu/condivisione-a.webp",
+      "reveal": "assets/menu/condivisione-b.webp",
+      "thumbnail": "assets/menu/thumbs/condivisione.webp",
+      "cardImage": "assets/menu/cards/condivisione-a.webp",
+      "cardReveal": "assets/menu/cards/condivisione-b.webp"
     },
     {
       "id": "crocchette",
@@ -1359,9 +1429,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/crocchette-a.png",
-      "reveal": "assets/menu/crocchette-b.png",
-      "thumbnail": "assets/menu/crocchette-a.png"
+      "image": "assets/menu/crocchette-a.webp",
+      "reveal": "assets/menu/crocchette-b.webp",
+      "thumbnail": "assets/menu/thumbs/crocchette.webp",
+      "cardImage": "assets/menu/cards/crocchette-a.webp",
+      "cardReveal": "assets/menu/cards/crocchette-b.webp"
     },
     {
       "id": "tiramisu",
@@ -1394,9 +1466,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/tiramisu-a.png",
-      "reveal": "assets/menu/tiramisu-b.png",
-      "thumbnail": "assets/menu/tiramisu-a.png"
+      "image": "assets/menu/tiramisu-a.webp",
+      "reveal": "assets/menu/tiramisu-b.webp",
+      "thumbnail": "assets/menu/thumbs/tiramisu.webp",
+      "cardImage": "assets/menu/cards/tiramisu-a.webp",
+      "cardReveal": "assets/menu/cards/tiramisu-b.webp"
     },
     {
       "id": "panna-cotta",
@@ -1427,9 +1501,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/panna-cotta-a.png",
-      "reveal": "assets/menu/panna-cotta-b.png",
-      "thumbnail": "assets/menu/panna-cotta-a.png"
+      "image": "assets/menu/panna-cotta-a.webp",
+      "reveal": "assets/menu/panna-cotta-b.webp",
+      "thumbnail": "assets/menu/thumbs/panna-cotta.webp",
+      "cardImage": "assets/menu/cards/panna-cotta-a.webp",
+      "cardReveal": "assets/menu/cards/panna-cotta-b.webp"
     },
     {
       "id": "cannolo",
@@ -1463,9 +1539,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/cannolo-a.png",
-      "reveal": "assets/menu/cannolo-b.png",
-      "thumbnail": "assets/menu/cannolo-a.png"
+      "image": "assets/menu/cannolo-a.webp",
+      "reveal": "assets/menu/cannolo-b.webp",
+      "thumbnail": "assets/menu/thumbs/cannolo.webp",
+      "cardImage": "assets/menu/cards/cannolo-a.webp",
+      "cardReveal": "assets/menu/cards/cannolo-b.webp"
     },
     {
       "id": "tortino",
@@ -1498,9 +1576,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/tortino-a.png",
-      "reveal": "assets/menu/tortino-b.png",
-      "thumbnail": "assets/menu/tortino-a.png"
+      "image": "assets/menu/tortino-a.webp",
+      "reveal": "assets/menu/tortino-b.webp",
+      "thumbnail": "assets/menu/thumbs/tortino.webp",
+      "cardImage": "assets/menu/cards/tortino-a.webp",
+      "cardReveal": "assets/menu/cards/tortino-b.webp"
     },
     {
       "id": "millefoglie",
@@ -1531,9 +1611,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/millefoglie-a.png",
-      "reveal": "assets/menu/millefoglie-b.png",
-      "thumbnail": "assets/menu/millefoglie-a.png"
+      "image": "assets/menu/millefoglie-a.webp",
+      "reveal": "assets/menu/millefoglie-b.webp",
+      "thumbnail": "assets/menu/thumbs/millefoglie.webp",
+      "cardImage": "assets/menu/cards/millefoglie-a.webp",
+      "cardReveal": "assets/menu/cards/millefoglie-b.webp"
     },
     {
       "id": "crostata",
@@ -1564,9 +1646,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/crostata-a.png",
-      "reveal": "assets/menu/crostata-b.png",
-      "thumbnail": "assets/menu/crostata-a.png"
+      "image": "assets/menu/crostata-a.webp",
+      "reveal": "assets/menu/crostata-b.webp",
+      "thumbnail": "assets/menu/thumbs/crostata.webp",
+      "cardImage": "assets/menu/cards/crostata-a.webp",
+      "cardReveal": "assets/menu/cards/crostata-b.webp"
     },
     {
       "id": "bionda",
@@ -1595,9 +1679,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "40 cl",
-      "image": "assets/menu/bionda-a.png",
-      "reveal": "assets/menu/bionda-b.png",
-      "thumbnail": "assets/menu/bionda-a.png"
+      "image": "assets/menu/bionda-a.webp",
+      "reveal": "assets/menu/bionda-b.webp",
+      "thumbnail": "assets/menu/thumbs/bionda.webp",
+      "cardImage": "assets/menu/cards/bionda-a.webp",
+      "cardReveal": "assets/menu/cards/bionda-b.webp"
     },
     {
       "id": "ambrata",
@@ -1626,9 +1712,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "40 cl",
-      "image": "assets/menu/ambrata-a.png",
-      "reveal": "assets/menu/ambrata-b.png",
-      "thumbnail": "assets/menu/ambrata-a.png"
+      "image": "assets/menu/ambrata-a.webp",
+      "reveal": "assets/menu/ambrata-b.webp",
+      "thumbnail": "assets/menu/thumbs/ambrata.webp",
+      "cardImage": "assets/menu/cards/ambrata-a.webp",
+      "cardReveal": "assets/menu/cards/ambrata-b.webp"
     },
     {
       "id": "blanche",
@@ -1657,9 +1745,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "40 cl",
-      "image": "assets/menu/blanche-a.png",
-      "reveal": "assets/menu/blanche-b.png",
-      "thumbnail": "assets/menu/blanche-a.png"
+      "image": "assets/menu/blanche-a.webp",
+      "reveal": "assets/menu/blanche-b.webp",
+      "thumbnail": "assets/menu/thumbs/blanche.webp",
+      "cardImage": "assets/menu/cards/blanche-a.webp",
+      "cardReveal": "assets/menu/cards/blanche-b.webp"
     },
     {
       "id": "scura",
@@ -1688,9 +1778,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "40 cl",
-      "image": "assets/menu/scura-a.png",
-      "reveal": "assets/menu/scura-b.png",
-      "thumbnail": "assets/menu/scura-a.png"
+      "image": "assets/menu/scura-a.webp",
+      "reveal": "assets/menu/scura-b.webp",
+      "thumbnail": "assets/menu/thumbs/scura.webp",
+      "cardImage": "assets/menu/cards/scura-a.webp",
+      "cardReveal": "assets/menu/cards/scura-b.webp"
     },
     {
       "id": "ipa",
@@ -1719,9 +1811,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "40 cl",
-      "image": "assets/menu/ipa-a.png",
-      "reveal": "assets/menu/ipa-b.png",
-      "thumbnail": "assets/menu/ipa-a.png"
+      "image": "assets/menu/ipa-a.webp",
+      "reveal": "assets/menu/ipa-b.webp",
+      "thumbnail": "assets/menu/thumbs/ipa.webp",
+      "cardImage": "assets/menu/cards/ipa-a.webp",
+      "cardReveal": "assets/menu/cards/ipa-b.webp"
     },
     {
       "id": "zero",
@@ -1748,9 +1842,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "33 cl",
-      "image": "assets/menu/zero-a.png",
-      "reveal": "assets/menu/zero-b.png",
-      "thumbnail": "assets/menu/zero-a.png"
+      "image": "assets/menu/zero-a.webp",
+      "reveal": "assets/menu/zero-b.webp",
+      "thumbnail": "assets/menu/thumbs/zero.webp",
+      "cardImage": "assets/menu/cards/zero-a.webp",
+      "cardReveal": "assets/menu/cards/zero-b.webp"
     },
     {
       "id": "barolo",
@@ -1777,9 +1873,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "15 cl",
-      "image": "assets/menu/barolo-a.png",
-      "reveal": "assets/menu/barolo-b.png",
-      "thumbnail": "assets/menu/barolo-a.png"
+      "image": "assets/menu/barolo-a.webp",
+      "reveal": "assets/menu/barolo-b.webp",
+      "thumbnail": "assets/menu/thumbs/barolo.webp",
+      "cardImage": "assets/menu/cards/barolo-a.webp",
+      "cardReveal": "assets/menu/cards/barolo-b.webp"
     },
     {
       "id": "brunello",
@@ -1806,9 +1904,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "15 cl",
-      "image": "assets/menu/brunello-a.png",
-      "reveal": "assets/menu/brunello-b.png",
-      "thumbnail": "assets/menu/brunello-a.png"
+      "image": "assets/menu/brunello-a.webp",
+      "reveal": "assets/menu/brunello-b.webp",
+      "thumbnail": "assets/menu/thumbs/brunello.webp",
+      "cardImage": "assets/menu/cards/brunello-a.webp",
+      "cardReveal": "assets/menu/cards/brunello-b.webp"
     },
     {
       "id": "amarone",
@@ -1835,9 +1935,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "15 cl",
-      "image": "assets/menu/amarone-a.png",
-      "reveal": "assets/menu/amarone-b.png",
-      "thumbnail": "assets/menu/amarone-a.png"
+      "image": "assets/menu/amarone-a.webp",
+      "reveal": "assets/menu/amarone-b.webp",
+      "thumbnail": "assets/menu/thumbs/amarone.webp",
+      "cardImage": "assets/menu/cards/amarone-a.webp",
+      "cardReveal": "assets/menu/cards/amarone-b.webp"
     },
     {
       "id": "franciacorta",
@@ -1864,9 +1966,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "12 cl",
-      "image": "assets/menu/franciacorta-a.png",
-      "reveal": "assets/menu/franciacorta-b.png",
-      "thumbnail": "assets/menu/franciacorta-a.png"
+      "image": "assets/menu/franciacorta-a.webp",
+      "reveal": "assets/menu/franciacorta-b.webp",
+      "thumbnail": "assets/menu/thumbs/franciacorta.webp",
+      "cardImage": "assets/menu/cards/franciacorta-a.webp",
+      "cardReveal": "assets/menu/cards/franciacorta-b.webp"
     },
     {
       "id": "chablis",
@@ -1893,9 +1997,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "15 cl",
-      "image": "assets/menu/chablis-a.png",
-      "reveal": "assets/menu/chablis-b.png",
-      "thumbnail": "assets/menu/chablis-a.png"
+      "image": "assets/menu/chablis-a.webp",
+      "reveal": "assets/menu/chablis-b.webp",
+      "thumbnail": "assets/menu/thumbs/chablis.webp",
+      "cardImage": "assets/menu/cards/chablis-a.webp",
+      "cardReveal": "assets/menu/cards/chablis-b.webp"
     },
     {
       "id": "rosato",
@@ -1922,9 +2028,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "15 cl",
-      "image": "assets/menu/rosato-a.png",
-      "reveal": "assets/menu/rosato-b.png",
-      "thumbnail": "assets/menu/rosato-a.png"
+      "image": "assets/menu/rosato-a.webp",
+      "reveal": "assets/menu/rosato-b.webp",
+      "thumbnail": "assets/menu/thumbs/rosato.webp",
+      "cardImage": "assets/menu/cards/rosato-a.webp",
+      "cardReveal": "assets/menu/cards/rosato-b.webp"
     },
     {
       "id": "negroni",
@@ -1953,9 +2061,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/negroni-a.png",
-      "reveal": "assets/menu/negroni-b.png",
-      "thumbnail": "assets/menu/negroni-a.png"
+      "image": "assets/menu/negroni-a.webp",
+      "reveal": "assets/menu/negroni-b.webp",
+      "thumbnail": "assets/menu/thumbs/negroni.webp",
+      "cardImage": "assets/menu/cards/negroni-a.webp",
+      "cardReveal": "assets/menu/cards/negroni-b.webp"
     },
     {
       "id": "americano",
@@ -1984,9 +2094,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/americano-a.png",
-      "reveal": "assets/menu/americano-b.png",
-      "thumbnail": "assets/menu/americano-a.png"
+      "image": "assets/menu/americano-a.webp",
+      "reveal": "assets/menu/americano-b.webp",
+      "thumbnail": "assets/menu/thumbs/americano.webp",
+      "cardImage": "assets/menu/cards/americano-a.webp",
+      "cardReveal": "assets/menu/cards/americano-b.webp"
     },
     {
       "id": "gin-tonic",
@@ -2013,9 +2125,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/gin-tonic-a.png",
-      "reveal": "assets/menu/gin-tonic-b.png",
-      "thumbnail": "assets/menu/gin-tonic-a.png"
+      "image": "assets/menu/gin-tonic-a.webp",
+      "reveal": "assets/menu/gin-tonic-b.webp",
+      "thumbnail": "assets/menu/thumbs/gin-tonic.webp",
+      "cardImage": "assets/menu/cards/gin-tonic-a.webp",
+      "cardReveal": "assets/menu/cards/gin-tonic-b.webp"
     },
     {
       "id": "cuba-libre",
@@ -2042,9 +2156,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/cuba-libre-a.png",
-      "reveal": "assets/menu/cuba-libre-b.png",
-      "thumbnail": "assets/menu/cuba-libre-a.png"
+      "image": "assets/menu/cuba-libre-a.webp",
+      "reveal": "assets/menu/cuba-libre-b.webp",
+      "thumbnail": "assets/menu/thumbs/cuba-libre.webp",
+      "cardImage": "assets/menu/cards/cuba-libre-a.webp",
+      "cardReveal": "assets/menu/cards/cuba-libre-b.webp"
     },
     {
       "id": "highball",
@@ -2069,9 +2185,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/highball-a.png",
-      "reveal": "assets/menu/highball-b.png",
-      "thumbnail": "assets/menu/highball-a.png"
+      "image": "assets/menu/highball-a.webp",
+      "reveal": "assets/menu/highball-b.webp",
+      "thumbnail": "assets/menu/thumbs/highball.webp",
+      "cardImage": "assets/menu/cards/highball-a.webp",
+      "cardReveal": "assets/menu/cards/highball-b.webp"
     },
     {
       "id": "spritz",
@@ -2100,9 +2218,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/spritz-a.png",
-      "reveal": "assets/menu/spritz-b.png",
-      "thumbnail": "assets/menu/spritz-a.png"
+      "image": "assets/menu/spritz-a.webp",
+      "reveal": "assets/menu/spritz-b.webp",
+      "thumbnail": "assets/menu/thumbs/spritz.webp",
+      "cardImage": "assets/menu/cards/spritz-a.webp",
+      "cardReveal": "assets/menu/cards/spritz-b.webp"
     },
     {
       "id": "martini",
@@ -2131,9 +2251,11 @@
       ],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/martini-a.png",
-      "reveal": "assets/menu/martini-b.png",
-      "thumbnail": "assets/menu/martini-a.png"
+      "image": "assets/menu/martini-a.webp",
+      "reveal": "assets/menu/martini-b.webp",
+      "thumbnail": "assets/menu/thumbs/martini.webp",
+      "cardImage": "assets/menu/cards/martini-a.webp",
+      "cardReveal": "assets/menu/cards/martini-b.webp"
     },
     {
       "id": "margarita",
@@ -2160,9 +2282,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/margarita-a.png",
-      "reveal": "assets/menu/margarita-b.png",
-      "thumbnail": "assets/menu/margarita-a.png"
+      "image": "assets/menu/margarita-a.webp",
+      "reveal": "assets/menu/margarita-b.webp",
+      "thumbnail": "assets/menu/thumbs/margarita.webp",
+      "cardImage": "assets/menu/cards/margarita-a.webp",
+      "cardReveal": "assets/menu/cards/margarita-b.webp"
     },
     {
       "id": "mojito",
@@ -2191,9 +2315,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/mojito-a.png",
-      "reveal": "assets/menu/mojito-b.png",
-      "thumbnail": "assets/menu/mojito-a.png"
+      "image": "assets/menu/mojito-a.webp",
+      "reveal": "assets/menu/mojito-b.webp",
+      "thumbnail": "assets/menu/thumbs/mojito.webp",
+      "cardImage": "assets/menu/cards/mojito-a.webp",
+      "cardReveal": "assets/menu/cards/mojito-b.webp"
     },
     {
       "id": "old-fashioned",
@@ -2220,9 +2346,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/old-fashioned-a.png",
-      "reveal": "assets/menu/old-fashioned-b.png",
-      "thumbnail": "assets/menu/old-fashioned-a.png"
+      "image": "assets/menu/old-fashioned-a.webp",
+      "reveal": "assets/menu/old-fashioned-b.webp",
+      "thumbnail": "assets/menu/thumbs/old-fashioned.webp",
+      "cardImage": "assets/menu/cards/old-fashioned-a.webp",
+      "cardReveal": "assets/menu/cards/old-fashioned-b.webp"
     },
     {
       "id": "espresso-martini",
@@ -2249,9 +2377,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/espresso-martini-a.png",
-      "reveal": "assets/menu/espresso-martini-b.png",
-      "thumbnail": "assets/menu/espresso-martini-a.png"
+      "image": "assets/menu/espresso-martini-a.webp",
+      "reveal": "assets/menu/espresso-martini-b.webp",
+      "thumbnail": "assets/menu/thumbs/espresso-martini.webp",
+      "cardImage": "assets/menu/cards/espresso-martini-a.webp",
+      "cardReveal": "assets/menu/cards/espresso-martini-b.webp"
     },
     {
       "id": "daiquiri",
@@ -2276,9 +2406,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "",
-      "image": "assets/menu/daiquiri-a.png",
-      "reveal": "assets/menu/daiquiri-b.png",
-      "thumbnail": "assets/menu/daiquiri-a.png"
+      "image": "assets/menu/daiquiri-a.webp",
+      "reveal": "assets/menu/daiquiri-b.webp",
+      "thumbnail": "assets/menu/thumbs/daiquiri.webp",
+      "cardImage": "assets/menu/cards/daiquiri-a.webp",
+      "cardReveal": "assets/menu/cards/daiquiri-b.webp"
     },
     {
       "id": "amaro-erbe",
@@ -2303,9 +2435,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "4 cl",
-      "image": "assets/menu/amaro-erbe-a.png",
-      "reveal": "assets/menu/amaro-erbe-b.png",
-      "thumbnail": "assets/menu/amaro-erbe-a.png"
+      "image": "assets/menu/amaro-erbe-a.webp",
+      "reveal": "assets/menu/amaro-erbe-b.webp",
+      "thumbnail": "assets/menu/thumbs/amaro-erbe.webp",
+      "cardImage": "assets/menu/cards/amaro-erbe-a.webp",
+      "cardReveal": "assets/menu/cards/amaro-erbe-b.webp"
     },
     {
       "id": "fernet",
@@ -2330,9 +2464,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "4 cl",
-      "image": "assets/menu/fernet-a.png",
-      "reveal": "assets/menu/fernet-b.png",
-      "thumbnail": "assets/menu/fernet-a.png"
+      "image": "assets/menu/fernet-a.webp",
+      "reveal": "assets/menu/fernet-b.webp",
+      "thumbnail": "assets/menu/thumbs/fernet.webp",
+      "cardImage": "assets/menu/cards/fernet-a.webp",
+      "cardReveal": "assets/menu/cards/fernet-b.webp"
     },
     {
       "id": "cynar",
@@ -2357,9 +2493,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "4 cl",
-      "image": "assets/menu/cynar-a.png",
-      "reveal": "assets/menu/cynar-b.png",
-      "thumbnail": "assets/menu/cynar-a.png"
+      "image": "assets/menu/cynar-a.webp",
+      "reveal": "assets/menu/cynar-b.webp",
+      "thumbnail": "assets/menu/thumbs/cynar.webp",
+      "cardImage": "assets/menu/cards/cynar-a.webp",
+      "cardReveal": "assets/menu/cards/cynar-b.webp"
     },
     {
       "id": "montenegro",
@@ -2384,9 +2522,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "4 cl",
-      "image": "assets/menu/montenegro-a.png",
-      "reveal": "assets/menu/montenegro-b.png",
-      "thumbnail": "assets/menu/montenegro-a.png"
+      "image": "assets/menu/montenegro-a.webp",
+      "reveal": "assets/menu/montenegro-b.webp",
+      "thumbnail": "assets/menu/thumbs/montenegro.webp",
+      "cardImage": "assets/menu/cards/montenegro-a.webp",
+      "cardReveal": "assets/menu/cards/montenegro-b.webp"
     },
     {
       "id": "mirto",
@@ -2411,9 +2551,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "4 cl",
-      "image": "assets/menu/mirto-a.png",
-      "reveal": "assets/menu/mirto-b.png",
-      "thumbnail": "assets/menu/mirto-a.png"
+      "image": "assets/menu/mirto-a.webp",
+      "reveal": "assets/menu/mirto-b.webp",
+      "thumbnail": "assets/menu/thumbs/mirto.webp",
+      "cardImage": "assets/menu/cards/mirto-a.webp",
+      "cardReveal": "assets/menu/cards/mirto-b.webp"
     },
     {
       "id": "limoncello",
@@ -2438,9 +2580,11 @@
       "allergens": [],
       "allergenStatus": "demo",
       "serving": "4 cl",
-      "image": "assets/menu/limoncello-a.png",
-      "reveal": "assets/menu/limoncello-b.png",
-      "thumbnail": "assets/menu/limoncello-a.png"
+      "image": "assets/menu/limoncello-a.webp",
+      "reveal": "assets/menu/limoncello-b.webp",
+      "thumbnail": "assets/menu/thumbs/limoncello.webp",
+      "cardImage": "assets/menu/cards/limoncello-a.webp",
+      "cardReveal": "assets/menu/cards/limoncello-b.webp"
     }
   ]
 }
