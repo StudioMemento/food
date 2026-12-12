@@ -283,7 +283,7 @@ function openPlayer(id, push = true) {
     returnFocus = document.activeElement;
     returnScroll = scrollY;
     returnHash = location.hash;
-    player.append($('#sparks'), header, dock);
+    player.append($('#hearth'), header, dock);
     player.showModal();
   }
   active = item;
@@ -348,7 +348,7 @@ function closePlayer(back = true) {
   revealStamp++;
   closeLanguages();
   player.close();
-  document.body.prepend($('#sparks'));
+  document.body.prepend($('#hearth'));
   $('#header-home').append(header);
   $('#dock-home').append(dock);
   document.title = mainTitle;
@@ -362,6 +362,7 @@ function closePlayer(back = true) {
     );
   window.scrollTo({ top: returnScroll, behavior: 'instant' });
   if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+  catalogPreview.resume();
   onScroll();
 }
 function stepProduct(step) {
@@ -912,9 +913,10 @@ function updateHours() {
   for (const row of rows) {
     const last = groups[groups.length - 1];
     if (last?.hours === row.hours) last.end = row.day;
-    else groups.push({ day: row.day, hours: row.hours });
+    else groups.push({ day: row.day, hours: row.hours, open: row.open });
   }
   $('#hours').innerHTML = groups
+    .filter((row) => row.open || groups.length === 1)
     .map(
       (row) =>
         `<div class="hours-row"><span>${esc(row.day)}${row.end ? ' – ' + esc(row.end) : ''}</span><span>${esc(row.hours)}</span></div>`
@@ -937,8 +939,8 @@ function translate() {
   rail.setAttribute('aria-label', t('menu'));
   $('.hero-enter').setAttribute('aria-label', t('skip'));
   $('#locale .enter').setAttribute('aria-label', t('follow'));
-  $('.return-home').setAttribute('aria-label', t('toTop'));
-  $('#address').setAttribute('aria-label', 'Piazza Trento 12 · ' + t('maps'));
+  $('.return-home').setAttribute('aria-label', 'Memento Food · ' + t('toTop'));
+  $('#address').setAttribute('aria-label', 'Piazza Trento 12 · Maniago');
   renderCatalog();
   renderDock();
   refreshBadge();
@@ -1045,6 +1047,7 @@ document.addEventListener('click', async (e) => {
 $('#instagram').href = config.instagram;
 $('#facebook').href = config.facebook;
 $('#address').href = config.map;
+$('.studio').href = config.website;
 $('#phone').textContent = config.phoneDisplay || config.phone;
 $('#phone').href = 'tel:' + config.phone;
 $('#email').textContent = config.email;

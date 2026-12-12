@@ -1,121 +1,168 @@
-/* One gesture owner for all cards, including cards rebuilt after a language change. */
+// The same state drives the photo and label. Scroll stays native on touch screens.
 export function initCatalogPreview(root) {
-  let current = null,
-    gesture = null,
-    holdTimer = 0,
-    suppressClickUntil = 0;
-  const cardAt = (target) => target?.closest?.('.card-open');
-  const valid = (card) => card && root.contains(card);
-
-  function load(card) {
-    const image = card.querySelector('.card-b');
-    if (!image) return Promise.resolve(false);
-    if (!image.dataset.loading) {
-      image.dataset.loading = 'true';
-      image.src = image.dataset.src;
+  const mobile = matchMedia('(pointer:coarse), (hover:none)');
+  const nearby = new Set(),
+    shown = new Set();
+  const lookup = (node) => node?.closest?.('.product-card')?.querySelector('.card-open');
+  let active = null,
+    hold = null,
+    timer = 0,
+    skipUntil = 0,
+    raf = 0,
+    suspended = false;
+  function warm(card) {
+    const b = card.querySelector('.card-b');
+    if (!b.hasAttribute('src')) b.src = b.dataset.src;
+    return b;
+  }
+  function preview(card, enabled) {
+    if (!card || shown.has(card) === enabled) return;
+    if (!enabled) {
+      shown.delete(card);
+      card.classList.remove('is-preview');
+      card.closest('.product-card')?.classList.remove('is-hot');
+      return;
     }
-    return image.decode().then(
-      () => true,
-      () => false
-    );
+    shown.add(card);
+    const photo = warm(card);
+    function reveal() {
+      if (shown.has(card) && card.isConnected && photo.naturalWidth) {
+        card.classList.add('is-preview');
+        card.closest('.product-card').classList.add('is-hot');
+      }
+    }
+    if (photo.complete) reveal();
+    else
+      photo.decode().then(reveal, () => {
+        if (shown.has(card)) preview(card, false);
+      });
   }
-  function clear() {
-    current?.classList.remove('is-preview');
-    current = null;
+  function reset() {
+    for (const card of shown) preview(card, false);
+    active = null;
   }
-  async function show(card) {
-    if (!valid(card) || current === card) return;
-    clear();
-    current = card;
-    if ((await load(card)) && current === card && card.isConnected) card.classList.add('is-preview');
+  function single(card) {
+    if (suspended || card === active) return;
+    reset();
+    active = card;
+    preview(card, true);
   }
-  function finish() {
-    clearTimeout(holdTimer);
-    if (gesture?.preview || gesture?.moved) suppressClickUntil = performance.now() + 450;
-    gesture = null;
-    clear();
+  function sync() {
+    raf = 0;
+    if (
+      suspended ||
+      hold?.held ||
+      document.hidden ||
+      !mobile.matches ||
+      document.documentElement.dataset.input === 'keyboard'
+    )
+      return;
+    const frame = window.visualViewport;
+    const w = frame?.width || innerWidth,
+      h = frame?.height || innerHeight;
+    const cx = (frame?.offsetLeft || 0) + w * 0.5,
+      cy = (frame?.offsetTop || 0) + h * 0.5;
+    const r = Math.min(w, h) * 0.5;
+    active = null;
+    for (const card of nearby) {
+      const b = card.getBoundingClientRect();
+      // The centre of each photo is its focus point. A full row can be active.
+      preview(card, Math.abs(b.left + b.width * 0.5 - cx) <= r && Math.abs(b.top + b.height * 0.5 - cy) <= r);
+    }
   }
-
-  // Warm only nearby B images, unless the visitor has requested data saving.
-  const observer = new IntersectionObserver(
+  function schedule() {
+    if (mobile.matches && !suspended && !raf) raf = requestAnimationFrame(sync);
+  }
+  const visible = new IntersectionObserver(
     (entries) => {
-      for (const entry of entries)
-        if (entry.isIntersecting) {
-          observer.unobserve(entry.target);
-          if (!navigator.connection?.saveData) load(entry.target);
+      for (const { target, isIntersecting } of entries) {
+        if (!root.contains(target)) continue;
+        if (isIntersecting) {
+          nearby.add(target);
+          if (!navigator.connection?.saveData) warm(target);
+        } else {
+          nearby.delete(target);
+          preview(target, false);
+          if (active === target) active = null;
         }
+      }
+      schedule();
     },
-    { rootMargin: '200px 0px' }
+    { rootMargin: '220px 0px' }
   );
-
+  function finish() {
+    clearTimeout(timer);
+    if (hold?.held || hold?.moved) skipUntil = performance.now() + 430;
+    if (hold?.held) reset();
+    hold = null;
+    schedule();
+  }
   root.addEventListener('pointerover', (e) => {
-    if (e.pointerType !== 'mouse' || gesture) return;
-    const card = cardAt(e.target);
-    if (valid(card) && !card.contains(e.relatedTarget)) show(card);
+    if (e.pointerType !== 'mouse' || hold) return;
+    single(lookup(e.target));
   });
   root.addEventListener('pointerout', (e) => {
-    if (e.pointerType !== 'mouse' || gesture) return;
-    if (current && !current.contains(e.relatedTarget)) clear();
+    if (
+      e.pointerType === 'mouse' &&
+      !hold &&
+      active &&
+      !active.closest('.product-card').contains(e.relatedTarget)
+    )
+      single(null);
   });
   root.addEventListener('pointerdown', (e) => {
-    const card = cardAt(e.target);
-    if (!valid(card) || e.button !== 0 || !e.isPrimary) return;
-    suppressClickUntil = 0;
-    gesture = { id: e.pointerId, x: e.clientX, y: e.clientY, card, preview: false, moved: false };
-    load(card);
-    holdTimer = setTimeout(() => {
-      if (!gesture || gesture.id !== e.pointerId) return;
-      gesture.preview = true;
-      show(card);
+    if (e.button !== 0 || !e.isPrimary) return;
+    skipUntil = 0;
+    const card = e.target.closest('.card-open');
+    if (!card) return;
+    hold = { id: e.pointerId, x: e.clientX, y: e.clientY, held: false, moved: false };
+    warm(card);
+    timer = setTimeout(() => {
+      if (hold?.id === e.pointerId) {
+        hold.held = true;
+        single(card);
+      }
     }, 230);
   });
   document.addEventListener(
     'pointermove',
     (e) => {
-      if (!gesture || gesture.id !== e.pointerId) return;
-      const dx = e.clientX - gesture.x,
-        dy = e.clientY - gesture.y;
-      if (Math.hypot(dx, dy) > 9) {
-        gesture.moved = true;
-        clearTimeout(holdTimer);
-        // Before the hold, vertical movement belongs to the page's native scroll.
-        if (e.pointerType !== 'mouse' && !gesture.preview && Math.abs(dy) > Math.abs(dx)) {
+      if (hold?.id !== e.pointerId) return;
+      const x = e.clientX - hold.x,
+        y = e.clientY - hold.y;
+      if (Math.hypot(x, y) > 9) {
+        hold.moved = true;
+        clearTimeout(timer);
+        if (e.pointerType !== 'mouse' && !hold.held && Math.abs(y) > Math.abs(x)) {
           finish();
           return;
         }
-        gesture.preview = true;
+        hold.held = true;
       }
-      if (gesture.preview) {
-        const card = cardAt(document.elementFromPoint(e.clientX, e.clientY));
-        if (valid(card)) show(card);
-        else clear();
-      }
+      if (hold.held) single(lookup(document.elementFromPoint(e.clientX, e.clientY)));
     },
     { passive: true }
   );
   document.addEventListener(
     'pointerup',
     (e) => {
-      if (!gesture || gesture.id !== e.pointerId) return;
+      if (hold?.id !== e.pointerId) return;
       finish();
-      if (e.pointerType === 'mouse') {
-        const card = cardAt(document.elementFromPoint(e.clientX, e.clientY));
-        if (valid(card)) show(card);
-      }
+      if (e.pointerType === 'mouse') single(lookup(document.elementFromPoint(e.clientX, e.clientY)));
     },
     { passive: true }
   );
   document.addEventListener(
     'pointercancel',
     (e) => {
-      if (gesture?.id === e.pointerId) finish();
+      if (hold?.id === e.pointerId) finish();
     },
     { passive: true }
   );
   root.addEventListener(
     'click',
     (e) => {
-      if (e.detail > 0 && cardAt(e.target) && performance.now() < suppressClickUntil) {
+      if (e.detail && e.target.closest('.card-open') && performance.now() < skipUntil) {
         e.preventDefault();
         e.stopImmediatePropagation();
       }
@@ -123,25 +170,37 @@ export function initCatalogPreview(root) {
     true
   );
   root.addEventListener('focusin', (e) => {
-    if (document.documentElement.dataset.input === 'keyboard') {
-      const card = cardAt(e.target);
-      if (valid(card)) show(card);
-    }
+    if (document.documentElement.dataset.input === 'keyboard') single(lookup(e.target));
   });
-  root.addEventListener('focusout', (e) => {
-    if (cardAt(e.target)) clear();
+  root.addEventListener('focusout', () => {
+    if (document.documentElement.dataset.input === 'keyboard') reset();
   });
   window.addEventListener('blur', finish);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) finish();
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+  window.visualViewport?.addEventListener('resize', schedule, { passive: true });
+  window.visualViewport?.addEventListener('scroll', schedule, { passive: true });
+  document.addEventListener('visibilitychange', () => (document.hidden ? finish() : schedule()));
+  mobile.addEventListener('change', () => {
+    reset();
+    schedule();
   });
-
   return {
-    clear: finish,
+    clear() {
+      suspended = true;
+      finish();
+      reset();
+    },
+    resume() {
+      suspended = false;
+      schedule();
+    },
     refresh() {
       finish();
-      observer.disconnect();
-      root.querySelectorAll('.card-open').forEach((card) => observer.observe(card));
+      reset();
+      nearby.clear();
+      visible.disconnect();
+      root.querySelectorAll('.card-open').forEach((el) => visible.observe(el));
     },
   };
 }

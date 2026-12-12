@@ -47,8 +47,11 @@ export function weeklyRows(config, date = new Date(), lang = 'it') {
     const intervals = periods(config, shifted(now, offset));
     return {
       day: weekdayNames[lang][day],
+      open: intervals.length > 0,
       today: day === now.weekday,
-      hours: intervals.length ? intervals.map(([a, b]) => `${a} – ${b}`).join(' / ') : closed[lang] || closed.en,
+      hours: intervals.length
+        ? intervals.map(([a, b]) => `${a} – ${b}`).join(' / ')
+        : closed[lang] || closed.en,
     };
   });
 }

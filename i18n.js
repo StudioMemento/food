@@ -54,7 +54,6 @@ export const ui = {
     contact: 'Contatti',
     toTop: 'Torna in alto',
     privacySettings: 'Preferenze privacy',
-    maps: 'Apri in Google Maps',
     present: 'Presente',
   },
   en: {
@@ -111,7 +110,6 @@ export const ui = {
     contact: 'Get in touch',
     toTop: 'Back to top',
     privacySettings: 'Privacy settings',
-    maps: 'Open in Google Maps',
     present: 'Present',
   },
   de: {
@@ -167,7 +165,6 @@ export const ui = {
     contact: 'Kontakt',
     toTop: 'Nach oben',
     privacySettings: 'Datenschutzeinstellungen',
-    maps: 'In Google Maps öffnen',
     present: 'Enthalten',
   },
   fr: {
@@ -223,7 +220,6 @@ export const ui = {
     contact: 'Contact',
     toTop: 'Retour en haut',
     privacySettings: 'Préférences de confidentialité',
-    maps: 'Ouvrir dans Google Maps',
     present: 'Présent',
   },
   es: {
@@ -279,7 +275,6 @@ export const ui = {
     contact: 'Contacto',
     toTop: 'Volver arriba',
     privacySettings: 'Preferencias de privacidad',
-    maps: 'Abrir en Google Maps',
     present: 'Presente',
   },
 };

@@ -7,16 +7,16 @@
   "email": "info@mementostudio.it",
   "website": "https://mementostudio.it",
   "hours": {
-    "0": [["18:00", "02:00"]],
-    "1": [],
-    "2": [["18:00", "00:00"]],
-    "3": [["18:00", "00:00"]],
-    "4": [["18:00", "00:00"]],
-    "5": [["18:00", "02:00"]],
-    "6": [["18:00", "02:00"]]
+    "0": [],
+    "1": [["14:00", "18:00"]],
+    "2": [["14:00", "18:00"]],
+    "3": [["14:00", "18:00"]],
+    "4": [["14:00", "18:00"]],
+    "5": [["14:00", "18:00"]],
+    "6": []
   },
   "exceptions": {},
-  "phoneDisplay": "+39 328 545 4661",
+  "phoneDisplay": "328 545 4661",
   "instagram": "https://www.instagram.com/mementostudio.it/",
   "facebook": "https://www.facebook.com/mementostudio.it/",
   "map": "https://www.google.com/maps/place/Studio+Memento/@46.1728195,12.7091736,17z/data=!3m1!4b1!4m6!3m5!1s0x477983c7589f96e3:0xc01de6724c9b8d3d!8m2!3d46.1728195!4d12.7091736!16s%2Fg%2F11xlzkk8fv"
