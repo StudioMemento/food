@@ -4,7 +4,19 @@ import { weeklyRows } from './hours.js';
 import { mountScrollCue } from './scroll.js';
 import { initPrivacy } from './privacy.js';
 import { venue } from './venue.js';
-mountScrollCue();
+const refreshCue = mountScrollCue();
+// Keep selection gestures inside editable fields, even in top-layer dialogs.
+const editable = (el) => el instanceof Element && el.closest('input, textarea, [contenteditable=true]');
+document.addEventListener('selectstart', (e) => {
+  if (!editable(e.target)) e.preventDefault();
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && !editable(e.target)) e.preventDefault();
+});
+document.addEventListener('dragstart', (e) => {
+  if (!editable(e.target)) e.preventDefault();
+});
+
 const mainTitle = document.title;
 let returnHash = '',
   leaving = false;
@@ -144,10 +156,9 @@ function serving(item) {
     : '';
 }
 function purchase(item, where) {
-  return `<div class="${where}-purchase">
-    <button class="add-button" data-add="${item.id}" aria-label="${esc(t('addToCart') + ' · ' + name(item))}" title="${esc(t('addToCart'))}">${icon('plus')}${icon('check')}</button>
-    <span class="price">${money(item.priceCents)}</span>
- </div>`;
+  const button = `<button class="add-button" data-add="${item.id}" aria-label="${esc(t('addToCart') + ' · ' + name(item))}" title="${esc(t('addToCart'))}">${icon('plus')}${icon('check')}</button>`;
+  const price = `<span class="price">${money(item.priceCents)}</span>`;
+  return `<div class="${where}-purchase">${where === 'player' ? price + button : button + price}</div>`;
 }
 function allergenBadges(item) {
   return `<button class="allergen-badges" data-allergens="${item.id}" aria-label="${esc(t('allergens') + ': ' + name(item))}">${item.allergens.length ? item.allergens.map((n) => `<span>${n}</span>`).join('') : icon('info')}</button>`;
@@ -172,6 +183,15 @@ function renderCard(item) {
   </div>
  </article>`;
 }
+function categoryLines(category) {
+  const key = lang === 'it' ? 'headlineIt' : lang === 'en' ? 'headlineEn' : 'headline' + lang;
+  const caption = category[key];
+  const split = caption.indexOf('. ') + 1;
+  return [caption.slice(0, split), caption.slice(split).trim()]
+    .filter(Boolean)
+    .map((line) => `<span>${esc(line)}</span>`)
+    .join(' ');
+}
 function renderCatalog() {
   $('#catalog').innerHTML = categories
     .map(
@@ -183,7 +203,7 @@ function renderCatalog() {
     <div class="category-copy shell">
       <div class="copy-inner">
         <h2 id="category-${c.id}" class="${c[lang].length > 9 ? 'long' : ''}">${esc(c[lang])}</h2>
-        <p>${esc(c[lang === 'it' ? 'headlineIt' : lang === 'en' ? 'headlineEn' : 'headline' + lang])}</p>
+        <p>${categoryLines(c)}</p>
         <a class="category-enter enter" href="#grid-${c.id}" aria-label="${esc(t('see') + ' · ' + c[lang])}">${icon('down')}</a>
       </div>
     </div>
@@ -193,6 +213,7 @@ function renderCatalog() {
     )
     .join('');
   catalogPreview.refresh();
+  refreshCue();
 }
 function renderDock() {
   const buttons = (list) =>
@@ -236,7 +257,8 @@ function onScroll() {
     for (const c of categories) {
       if (document.getElementById(c.id).getBoundingClientRect().top < innerHeight * 0.4) found = c;
     }
-    if ($('#locale').getBoundingClientRect().top < innerHeight * 0.4) found = { id: 'locale', group: 'venue' };
+    if ($('#locale').getBoundingClientRect().top < innerHeight * 0.4)
+      found = { id: 'locale', group: 'venue' };
     if (currentCategory !== found.id || group !== found.group) {
       currentCategory = found.id;
       group = found.group;
@@ -261,13 +283,14 @@ function openPlayer(id, push = true) {
     returnFocus = document.activeElement;
     returnScroll = scrollY;
     returnHash = location.hash;
-    player.append(header, dock);
+    player.append($('#sparks'), header, dock);
     player.showModal();
   }
   active = item;
   currentCategory = item.category;
   group = categories.find((c) => c.id === item.category).group;
   player.classList.remove('revealed');
+  cancelAnimationFrame(flipFrame);
   revealStamp++;
   const index = items.indexOf(item);
   const neighbour = (offset) => items[(index + offset + items.length) % items.length];
@@ -298,8 +321,8 @@ function openPlayer(id, push = true) {
     if (n !== 3)
       return `<button class="thumb-button" data-thumb="${other.id}" aria-label="${esc(name(other))}">${img}</button>`;
     return `<button class="thumb-button thumb-center" id="reveal-control" aria-label="${esc(t('reveal'))}" aria-pressed="false" aria-current="true">
-     <svg class="icon flip" viewBox="0 0 32 18" aria-hidden="true">
-       <path class="arm left" d="M2 9H16"/><path class="arm right" d="M16 9H30"/>
+     <svg class="icon flip" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+       <path d="M5 15.5 12 8.5 19 15.5"/>
      </svg>${img}</button>`;
   }).join('');
   renderDock();
@@ -308,7 +331,8 @@ function openPlayer(id, push = true) {
   if (push) updateHistory(first ? 'pushState' : 'replaceState', { player: true }, `#item/${id}`);
   if (first) $('#player-close').focus({ preventScroll: true });
   if (prevFocus) $(`[data-product-step="${prevFocus}"]`)?.focus({ preventScroll: true });
-  if (!navigator.connection?.saveData) for (const step of [1, -1]) preload(neighbour(step).image).catch(() => {});
+  if (!navigator.connection?.saveData)
+    for (const step of [1, -1]) preload(neighbour(step).image).catch(() => {});
 }
 function closePlayer(back = true) {
   if (!active) return;
@@ -320,9 +344,11 @@ function closePlayer(back = true) {
   }
   leaving = false;
   active = null;
+  cancelAnimationFrame(flipFrame);
   revealStamp++;
   closeLanguages();
   player.close();
+  document.body.prepend($('#sparks'));
   $('#header-home').append(header);
   $('#dock-home').append(dock);
   document.title = mainTitle;
@@ -330,7 +356,9 @@ function closePlayer(back = true) {
     updateHistory(
       'replaceState',
       {},
-      returnHash.startsWith('#item/') ? '#' + currentCategory : returnHash || location.pathname + location.search
+      returnHash.startsWith('#item/')
+        ? '#' + currentCategory
+        : returnHash || location.pathname + location.search
     );
   window.scrollTo({ top: returnScroll, behavior: 'instant' });
   if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
@@ -340,6 +368,30 @@ function stepProduct(step) {
   if (!active) return;
   const i = items.indexOf(active);
   openPlayer(items[(i + step + items.length) % items.length].id);
+}
+// A single path keeps the joint intact as the vertex crosses the horizontal.
+let flipFrame = 0;
+function reflectChevron(button, down) {
+  const line = button.querySelector('.flip path');
+  const from = Number(line.dataset.axis ?? 1);
+  const to = down ? -1 : 1;
+  cancelAnimationFrame(flipFrame);
+  const start = performance.now();
+  function draw(now) {
+    const t = reduced.matches || from === to ? 1 : Math.min(1, Math.max(0, now - start) / 390);
+    const eased =
+      t < 0.44
+        ? 0.5 * (1 - Math.cos(((t / 0.44) * Math.PI) / 2))
+        : t > 0.56
+          ? 0.5 + 0.5 * Math.sin((((t - 0.56) / 0.44) * Math.PI) / 2)
+          : 0.5;
+    const axis = from + (to - from) * eased;
+    const y = 3.5 * axis;
+    line.dataset.axis = axis;
+    line.setAttribute('d', `M5 ${12 + y} 12 ${12 - y} 19 ${12 + y}`);
+    if (t < 1 && button.isConnected) flipFrame = requestAnimationFrame(draw);
+  }
+  draw(start);
 }
 async function setReveal(value) {
   if (!active) return;
@@ -358,6 +410,7 @@ async function setReveal(value) {
     }
   }
   if (token !== revealStamp) return;
+  reflectChevron(button, value);
   player.classList.toggle('revealed', value);
   $('.player-b', player).setAttribute('aria-hidden', String(!value));
   $('.player-a', player).setAttribute('aria-hidden', String(value));
@@ -478,7 +531,12 @@ function toast(message) {
   toastTimer = setTimeout(() => el.classList.remove('visible'), 2300);
 }
 const rowKey = (row) =>
-  JSON.stringify([row.id, row.variant || 'standard', [...row.removed].sort((a, b) => a - b), row.note.trim()]);
+  JSON.stringify([
+    row.id,
+    row.variant || 'standard',
+    [...row.removed].sort((a, b) => a - b),
+    row.note.trim(),
+  ]);
 let cart = [];
 try {
   const saved = JSON.parse(storage.get('memento-food-cart-v1') || '[]');
@@ -492,7 +550,9 @@ try {
         removed: Array.isArray(r.removed)
           ? [
               ...new Set(
-                r.removed.filter((i) => Number.isInteger(i) && i >= 0 && i < byId.get(r.id).ingredients.it.length)
+                r.removed.filter(
+                  (i) => Number.isInteger(i) && i >= 0 && i < byId.get(r.id).ingredients.it.length
+                )
               ),
             ]
           : [],
@@ -574,7 +634,7 @@ function renderCart() {
     <div class="cart-total"><span>${t('total')}</span><strong aria-live="polite">${money(cart.reduce((n, r) => n + priceOf(r) * r.qty, 0))}</strong></div>
     <div class="cart-buttons">
       <button class="secondary-button" data-close-dialog>${t('continue')}</button>
-      <button class="primary-button" data-summary>${t('summary')}${icon('right')}</button>
+      <button class="primary-button" data-summary>${t('proceed')}${icon('right')}</button>
     </div>
   </div>`
       : `<div class="cart-empty">${icon('bag')}<p>${t('empty')}</p></div><button class="primary-button" data-browse>${t('browse')} ${icon('right')}</button>`);
@@ -622,25 +682,31 @@ editDialog.addEventListener('submit', (e) => {
   editDialog.close();
   renderCart();
 });
-function summaryText() {
-  return [
-    'MEMENTO FOOD — ' + t('demo'),
-    '',
-    ...cart.map(
-      (row) =>
-        `${row.qty} × ${name(byId.get(row.id))} — ${money(priceOf(row) * row.qty)}${rowDescription(row) ? '\n  ' + rowDescription(row) : ''}`
-    ),
-    '',
-    `${t('total')}: ${money(cart.reduce((n, r) => n + priceOf(r) * r.qty, 0))}`,
-    t('noSend'),
-  ].join('\n');
-}
 function showSummary() {
+  const lines = cart
+    .map((row) => {
+      const options = rowDescription(row);
+      return `<li>
+      <span class="summary-count">${row.qty} ×</span>
+      <span>${esc(name(byId.get(row.id)))}${options ? `<small>${esc(options)}</small>` : ''}</span>
+      <span class="summary-price">${money(priceOf(row) * row.qty)}</span>
+    </li>`;
+    })
+    .join('');
+  const total = money(cart.reduce((sum, row) => sum + priceOf(row) * row.qty, 0));
   infoDialog.classList.remove('allergen-modal');
+  infoDialog.classList.add('summary-modal');
   infoDialog.innerHTML =
     dialogHeading(t('orderTitle'), 'modal-title') +
-    `<p>${t('noSend')}</p><label class="field-label" for="order-summary">${t('summary')}</label><textarea id="order-summary" readonly rows="10">${esc(summaryText())}</textarea><button class="primary-button" style="margin-top:20px" data-copy-summary>${t('copy')}</button><button class="secondary-button" data-download-summary>${t('download')}</button><p id="copy-status" role="status" style="margin-top:12px"></p>`;
+    `<p class="demo-message">${t('demoMessage')}</p>
+    <ul id="order-summary" tabindex="0" aria-label="${t('orderTitle')}">${lines}</ul>
+    <div class="summary-total"><span>${t('total')}</span><strong>${total}</strong></div>
+    <p class="demo-thanks">${t('thanks')}</p>
+    <a class="primary-button" data-studio href="${esc(config.website)}" target="_blank" rel="noopener noreferrer">
+      ${t('site')}${icon('outward')}
+    </a>`;
   infoDialog.showModal();
+  infoDialog.scrollTop = 0;
 }
 const allergenDetail = {
   it: [
@@ -745,8 +811,13 @@ function showAllergens(id) {
         'Produit surgelé à l’origine.',
         'Pour plus d’informations, veuillez vous adresser au personnel',
       ],
-      es: ['Productos congelados', 'Producto congelado en origen.', 'Para más información, consulte al personal'],
+      es: [
+        'Productos congelados',
+        'Producto congelado en origen.',
+        'Para más información, consulte al personal',
+      ],
     }[lang];
+  infoDialog.classList.remove('summary-modal');
   infoDialog.classList.add('allergen-modal');
   infoDialog.innerHTML =
     dialogHeading(name(item), 'modal-title') +
@@ -757,7 +828,8 @@ function showAllergens(id) {
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) {
       const r = dialog.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+        dialog.close();
     }
   });
 });
@@ -775,7 +847,9 @@ function openLanguages() {
   languageToggle.setAttribute('aria-expanded', 'true');
   $('[aria-pressed=true]', languageList).focus({ preventScroll: true });
 }
-languageToggle.addEventListener('click', () => (languageList.hidden ? openLanguages() : closeLanguages(true)));
+languageToggle.addEventListener('click', () =>
+  languageList.hidden ? openLanguages() : closeLanguages(true)
+);
 languageBar.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !languageList.hidden) {
     e.preventDefault();
@@ -815,7 +889,7 @@ languageList.addEventListener('click', (e) => {
   closeLanguages(true);
   if (!chosen || chosen === lang) return;
   // Keep the first visible product in place if its translations reflow.
-  const anchor = $$('.product-card,.category-intro,#locale,#info').find(
+  const anchor = $$('.product-card,.category-intro,#locale,#social,#info').find(
     (el) => el.getBoundingClientRect().bottom > innerHeight * 0.28
   );
   const top = anchor?.getBoundingClientRect().top,
@@ -853,14 +927,16 @@ document.addEventListener('visibilitychange', () => {
 function translate() {
   document.documentElement.lang = lang;
   $$('[data-copy]').forEach((el) => (el.textContent = t(el.dataset.copy)));
-  $$('[data-language]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.language === lang)));
+  $$('[data-language]').forEach((el) =>
+    el.setAttribute('aria-pressed', String(el.dataset.language === lang))
+  );
   $('span', languageToggle).textContent = lang.toUpperCase();
   languageToggle.setAttribute('aria-label', t('language') + ' · ' + lang.toUpperCase());
   $('#player-close').setAttribute('aria-label', t('back'));
   $('#dock-nav').setAttribute('aria-label', t('menu'));
   rail.setAttribute('aria-label', t('menu'));
   $('.hero-enter').setAttribute('aria-label', t('skip'));
-  $('#locale .enter').setAttribute('aria-label', t('contact'));
+  $('#locale .enter').setAttribute('aria-label', t('follow'));
   $('.return-home').setAttribute('aria-label', t('toTop'));
   $('#address').setAttribute('aria-label', 'Piazza Trento 12 · ' + t('maps'));
   renderCatalog();
@@ -957,26 +1033,6 @@ document.addEventListener('click', async (e) => {
     showSummary();
     return;
   }
-  if (e.target.closest('[data-copy-summary]')) {
-    try {
-      await navigator.clipboard.writeText(summaryText());
-      $('#copy-status').textContent = t('copied');
-    } catch {
-      $('#order-summary').focus();
-      $('#order-summary').select();
-      $('#copy-status').textContent = t('copyFailed');
-    }
-    return;
-  }
-  if (e.target.closest('[data-download-summary]')) {
-    const url = URL.createObjectURL(new Blob([summaryText()], { type: 'text/plain;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'Memento-Food-selezione.txt';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    return;
-  }
   const anchor = e.target.closest('a[href^="#"]');
   if (anchor) {
     const id = anchor.getAttribute('href').slice(1);
@@ -986,6 +1042,9 @@ document.addEventListener('click', async (e) => {
     }
   }
 });
+$('#instagram').href = config.instagram;
+$('#facebook').href = config.facebook;
+$('#address').href = config.map;
 $('#phone').textContent = config.phoneDisplay || config.phone;
 $('#phone').href = 'tel:' + config.phone;
 $('#email').textContent = config.email;
@@ -1004,9 +1063,6 @@ if (directItem && byId.has(directItem)) {
 }
 onScroll();
 document.addEventListener('contextmenu', (e) => e.preventDefault());
-document.addEventListener('dragstart', (e) => {
-  if (e.target.closest('img')) e.preventDefault();
-});
 
 document.addEventListener('memento-clear-local', () => {
   cart = [];
