@@ -91,7 +91,7 @@ export function createSplash(gpu, aspect) {
     gl.uniform1f(u.aspectRatio, aspect);
     gl.uniform2fv(u.pointA, prev);
     gl.uniform2fv(u.pointB, latest);
-    gl.uniform1f(u.radius, 0.0008 * Math.max(aspect, 1));
+    gl.uniform1f(u.radius, 0.00058 * Math.min(1.8, Math.max(aspect, 1)));
     gl.uniform3f(u.color, dx, dy, power);
     draw();
     target.reverse();
@@ -114,9 +114,10 @@ export function createSplash(gpu, aspect) {
       const dy = (latest[1] - prev[1]) / Math.max(1, aspect);
       const length = Math.hypot(dx, dy) * Math.max(1, aspect);
       if (length > 0.0002 && length < 0.52) {
-        const scale = 1 / Math.sqrt(1 + length / (1.77 * Math.sqrt(0.0008 * Math.max(aspect, 1))));
-        inject(vel, dx * 4800 * scale, dy * 4800 * scale, 0);
-        inject(ink, 0.19 * scale, 0, 0);
+        const scale =
+          1 / Math.sqrt(1 + length / (1.77 * Math.sqrt(0.00058 * Math.min(1.8, Math.max(aspect, 1)))));
+        inject(vel, dx * 3450 * scale, dy * 3450 * scale, 0);
+        inject(ink, 0.225 * scale, 0, 0);
         dirty = true;
       }
       prev = latest;

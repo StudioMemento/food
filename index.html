@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
-    <meta name="build" content="Memento Food V9" />
+    <meta name="build" content="Memento Food V10" />
     <title>Memento Food — Burgers · Beer · Good times</title>
     <meta
       name="description"
@@ -35,6 +35,8 @@
     </style>
     <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="assets/brand/signature.svg" as="image" fetchpriority="high" />
+    <link rel="preload" href="assets/brand/halo.webp" as="image" fetchpriority="high" />
+    <link rel="preload" href="assets/brand/food.svg" as="image" crossorigin />
     <link rel="preload" href="assets/brand/seal.svg" as="image" fetchpriority="high" />
     <link rel="preload" href="assets/fonts/kaushan-script.woff" as="font" type="font/woff" crossorigin />
 
@@ -105,13 +107,14 @@
       <header id="topbar" class="topbar">
         <div class="topbar-inner shell">
           <a class="brand return-home" href="#home" aria-label="Memento Food — home">
-            <img
-              src="assets/brand/signature.svg"
-              width="1336"
-              height="270"
-              alt="Memento Food"
-              fetchpriority="high"
-            />
+            <span class="lockup"
+              ><img
+                src="assets/brand/signature.svg"
+                width="1336"
+                height="270"
+                alt="Memento Food"
+                fetchpriority="high" /><span class="food-glow" aria-hidden="true"></span
+            ></span>
           </a>
           <div class="top-actions">
             <button class="cart-button icon-button" data-cart aria-label="Carrello" aria-haspopup="dialog">
@@ -150,14 +153,15 @@
       <section class="hero" id="home" aria-labelledby="hero-title">
         <div id="orb" aria-hidden="true"><canvas></canvas></div>
         <h1 class="hero-mark" id="hero-title">
-          <img
-            src="assets/brand/seal.svg"
-            width="636"
-            height="568"
-            alt="Memento Food"
-            fetchpriority="high"
-            draggable="false"
-          />
+          <span class="lockup"
+            ><img
+              src="assets/brand/seal.svg"
+              width="636"
+              height="568"
+              alt="Memento Food"
+              fetchpriority="high"
+              draggable="false" /><span class="food-glow" aria-hidden="true"></span
+          ></span>
         </h1>
         <a class="enter hero-enter" href="#panini" aria-label="Vai al menù"
           ><svg class="icon" aria-hidden="true"><use href="#i-down" /></svg

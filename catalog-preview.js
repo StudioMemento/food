@@ -24,17 +24,19 @@ export function initCatalogPreview(root) {
       return;
     }
     shown.add(card);
+    // Light the name as soon as the card is reached, even on a slow image load.
+    card.closest('.product-card').classList.add('is-hot');
     const photo = warm(card);
     function reveal() {
       if (shown.has(card) && card.isConnected && photo.naturalWidth) {
         card.classList.add('is-preview');
-        card.closest('.product-card').classList.add('is-hot');
       }
     }
     if (photo.complete) reveal();
     else
       photo.decode().then(reveal, () => {
-        if (shown.has(card)) preview(card, false);
+        // Keep the composed photo intact if the expanded asset cannot be decoded.
+        if (shown.has(card) && photo.complete) reveal();
       });
   }
   function reset() {

@@ -1,3 +1,4 @@
+import { flame } from './flame.js';
 import { graphics } from './gl.js';
 import { field } from './field.js';
 import { createSplash } from './splash.js';
@@ -11,40 +12,23 @@ uniform float edge;
 uniform float progress;
 uniform float time;
 uniform float activity;
-const vec3 amber=vec3(.97647,.45098,.08627);
-const vec3 ember=vec3(1.,.30196,.10196);
-
-float hash(vec2 p){
-  vec3 p3=fract(p.xyx*.1031);
-  p3+=dot(p3,p3.yzx+33.33);
-  return fract((p3.x+p3.y)*p3.z);
-}
-float noise(vec2 p) {
-  vec2 i=floor(p), f=fract(p);
-  f=f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
-             mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
-}
-float mist(vec2 p) {
-  float sum=0.;
-  float a=.53;
-  for(int j=0;j<5;j++){
-    sum+=a*noise(p);
-    p=mat2(1.63,-1.23,1.23,1.63)*p+5.33;
-    a*=.49;
-  }
-  return sum;
-}
-float bell(float x){return exp(-x*x);}
+${flame}
 vec3 atlas(vec2 uv) {return mix(texture(past,uv).rgb,texture(future,uv).rgb,progress);}
 vec3 hearth(float x,float y,float side){
   float t=time;
-  float fuelY=mix(.345,.44,side)+.04*sin(.59*t+side*2.35);
-  float z=y-fuelY;
-  float aspect=clamp(edge*size.x/size.y,.192,.68);
-  vec2 p=vec2(x*aspect,y);
+  // Shape the plume in physical pixels. A portrait screen shows a taller
+  // window on the fire instead of stretching the plume to screen height.
+  float span=edge*size.x;
+  float unit=min(size.y,span*mix(3.35,4.35,smoothstep(.78,1.3,size.x/size.y)));
+  float portrait=1.-smoothstep(.72,1.15,size.x/size.y);
+  float fuelY=mix(mix(.345,.44,side),mix(.416,.496,side),portrait);
+  float drift=.04*sin(.59*t+side*2.35);
+  float z=(y-fuelY)*size.y/unit-drift;
+  float aspect=min(span/unit,.70);
+  float localY=z+mix(.345,.44,side)+drift;
+  vec2 p=vec2(x*aspect,localY);
   vec2 wind=vec2(7.7*side,.0);
-  vec2 uv=vec2(mix(x*.48,1.-x*.48,side),y);
+  vec2 uv=vec2(mix(x*.48,1.-x*.48,side),clamp(localY,0.,1.));
   vec3 streams=atlas(uv);
   // Warp several layers in the rising hot air. Each bank has an independent phase.
   vec2 q=vec2(p.x*6.,p.y*4.65-t*.135)+wind;
@@ -67,32 +51,47 @@ vec3 hearth(float x,float y,float side){
   float body=bell(x/.38)*bell(z/.255);
   float lift=bell((z-.113)/.36);
   float envelope=(1.-smoothstep(.48,1.,x))*(.21+.79*smoothstep(-.08,.24,y))*(1.-smoothstep(.76,1.12,y));
+  envelope*=1.-smoothstep(.52,.92,abs(z-.11));
   float source=.23+.8*smoke+.32*pillar+.42*bloom;
   float flames=lift*(ribbon*(.14+.7*tendril)+rim*.20)*(1.-smoothstep(.31,.72,x));
   float heat=(.58*core+.32*body+.48*flames)*source;
   float haze=lift*bell((x-curl*.64)/.61)*smoke*(.23+.55*tendril);
-  vec3 lit=ember*heat*.8+amber*heat*heat*.80+vec3(1.,.88,.55)*pow(heat,4.)*.42;
+  vec3 lit=temperature(heat);
   vec3 ash=mix(vec3(.30,.16,.108),vec3(.35,.25,.19),smoothstep(.07,.45,z));
   vec3 color=lit+ash*haze;
   return clamp(color,0.,1.)*envelope;
+}
+
+// The splat is just fuel. Warped advection, shadow pockets and filament
+// emission give the wake the same surface as the fires in the gutters.
+vec3 wake(vec2 uv) {
+  float fuel=texture(pigment,uv).r;
+  if(fuel<.00028)return vec3(0.);
+  float t=time;
+  float unit=clamp(min(size.x,size.y),460.,1250.);
+  vec2 p=(uv-.5)*size/unit;
+  vec3 f=convection(p*12.7,t*2.);
+  vec2 flow=vec2(f.x+.32*f.z,f.y+.47*f.z);
+  vec2 off=(unit/size)*(.066*flow);
+  float density=texture(pigment,uv+off).r;
+  float smoke=1.-exp(-3.2*fuel);
+  float veil=1.-exp(-5.4*density);
+  float ridge=filament(f.z+.38*f.y+.09*f.x);
+  float flame=filament(.64*f.x+f.y+.27*f.z+.02);
+  float cloud=smoothstep(-.27,.23,f.z+.59*f.y);
+  float core=.10+.31*cloud+.6*ridge+.33*flame;
+  float heat=veil*core*(.65+.35*smoothstep(.002,.042,fuel));
+  vec3 hot=temperature(heat)*.64;
+  vec3 ash=vec3(.29,.145,.081)*(.22+.68*cloud+.35*ridge);
+  return (hot+ash*smoke)*smoothstep(.00028,.008,fuel);
 }
 void main() {
   float dist=min(vUv.x,1.-vUv.x);
   float x=dist/edge;
   vec3 light=vec3(0.);
   if(x<1.)light=hearth(x,vUv.y,step(.5,vUv.x));
-  if(activity>.5) {
-    float density=texture(pigment,vUv).x;
-    float ink=1.-exp(-density*3.1);
-    float contour=length(vec2(dFdx(ink),dFdy(ink)));
-    float a=(ink*.47+contour*1.35)*(.61+.39*(1.-smoothstep(0.,1.,x)));
-    light+=amber*a;
-  }
-  // Subpixel quantization only in illuminated areas. Black remains exact black.
-  float peak=max(light.r,max(light.g,light.b));
-  float dither=(hash(gl_FragCoord.xy)-.5)/255.;
-  light=clamp(light+dither*smoothstep(.001,.02,peak),0.,1.);
-  outColor=vec4(light,max(light.r,max(light.g,light.b)));
+  if(activity>.5) light+=wake(vUv);
+  outColor=emitLight(light);
 }`;
 
 export function mountHearth(host, reduce, fine) {
@@ -115,8 +114,7 @@ export function mountHearth(host, reduce, fine) {
     edge,
     width,
     height,
-    lastAspect = 0,
-    ready = false;
+    lastAspect = 0;
   const interval = 0.18;
   function refresh(target, t) {
     const u = bake(target);
@@ -162,11 +160,7 @@ export function mountHearth(host, reduce, fine) {
       draw();
       gl.disable(gl.SCISSOR_TEST);
     }
-    if (!ready) {
-      host.classList.remove('still');
-      host.classList.add('lit');
-      ready = true;
-    }
+    gpu.showWhenReady(host);
   }
   function resize() {
     width = host.clientWidth;

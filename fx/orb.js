@@ -1,486 +1,136 @@
-/* Memento Food · Orb. Adapted from React Bits, David Haz, 2026.
-   https://github.com/DavidHDev/react-bits — see fx/LICENSE.md. */
-const INTRO_SECONDS = 1.1;
-const FOCAL = 3.2;
+// Memento Food · smoke halo. Gesture response adapted from React Bits Orb,
+// David Haz, 2026 (fx/LICENSE.md). The material is shared with the side fires.
+import { graphics } from './gl.js';
+import { flame } from './flame.js';
 
-const VERTEX = `#version 300 es
-in vec2 aPosition;
-void main() {
-  gl_Position = vec4(aPosition, 0.0, 1.0);
-}`;
-
-const FRAGMENT = `#version 300 es
-precision highp float;
-uniform vec2 uResolution;
-uniform float uTime;
-uniform float uRotation;
-uniform vec2 uReach;
-uniform float uNear;
-uniform float uAwake;
-uniform vec3 uBackground;
-uniform vec3 uColor1;
-uniform vec3 uColor2;
-uniform vec3 uColor3;
-uniform float uScale;
-uniform float uWobble;
-uniform float uGlow;
-uniform float uBleed;
-uniform float uHighlight;
-uniform float uSwirl;
-uniform float uOrbit;
-uniform vec2 uEcho;
-uniform float uReveal;
-uniform float uOpacity;
-uniform float uTrail;
-uniform vec2 uTilt;
-out vec4 outColor;
-
-vec3 hash33(vec3 p3) {
-  p3 = fract(p3 * vec3(0.1031, 0.11369, 0.13787));
-  p3 += dot(p3, p3.yxz + 19.19);
-  return -1.0 + 2.0 * fract(vec3(p3.x + p3.y, p3.x + p3.z, p3.y + p3.z) * p3.zyx);
-}
-
-float snoise3(vec3 p) {
-  const float K1 = 0.333333333;
-  const float K2 = 0.166666667;
-  vec3 i = floor(p + (p.x + p.y + p.z) * K1);
-  vec3 d0 = p - (i - (i.x + i.y + i.z) * K2);
-  vec3 e = step(vec3(0.0), d0 - d0.yzx);
-  vec3 i1 = e * (1.0 - e.zxy);
-  vec3 i2 = 1.0 - e.zxy * (1.0 - e);
-  vec3 d1 = d0 - (i1 - K2);
-  vec3 d2 = d0 - (i2 - K1);
-  vec3 d3 = d0 - 0.5;
-  vec4 h = max(0.6 - vec4(dot(d0, d0), dot(d1, d1), dot(d2, d2), dot(d3, d3)), 0.0);
-  vec4 n = h * h * h * h * vec4(dot(d0, hash33(i)), dot(d1, hash33(i + i1)), dot(d2, hash33(i + i2)), dot(d3, hash33(i + 1.0)));
-  return dot(vec4(31.316), n);
-}
-
-float light1(float intensity, float attenuation, float dist) {
-  return intensity / (1.0 + dist * attenuation);
-}
-
-float light2(float intensity, float attenuation, float dist) {
-  return intensity / (1.0 + dist * dist * attenuation);
-}
-
-vec4 draw(vec2 uv) {
-  float rawLen = length(uv);
-  vec2 dir = rawLen > 0.0001 ? uv / rawLen : vec2(1.0, 0.0);
-  float reachAmount = length(uReach);
-  vec2 reachDir = reachAmount > 0.00001 ? uReach / reachAmount : vec2(1.0, 0.0);
-  float facing = exp((dot(dir, reachDir) - 1.0) * 3.2);
-  float len = max(rawLen - reachAmount * facing * smoothstep(0.25, 0.65, rawLen), 0.0);
-  uv = dir * len;
-  float ang = atan(dir.y, dir.x);
-  float invLen = len > 0.0 ? 1.0 / len : 0.0;
-  float near = facing * uNear;
-  float bgLuminance = dot(uBackground, vec3(0.299, 0.587, 0.114));
-
-  float n0 = snoise3(vec3(uv * 0.65, uTime * 0.5)) * 0.5 + 0.5;
-  float r0 = mix(0.8 - 0.04 * uWobble, 0.8 + 0.04 * uWobble, n0);
-  float d0 = distance(uv, (r0 * invLen) * uv);
-  float v0 = light1(1.0, 10.0 / uGlow, d0);
-  v0 *= smoothstep(r0 * 1.05, r0, len);
-  float reach = max(uBleed, 0.04);
-  float innerFade = smoothstep(r0 * (1.0 - 0.2 * reach), r0 * (1.0 - 0.05 * reach), len);
-  v0 *= mix(innerFade, 1.0, bgLuminance * 0.7 * min(uBleed, 1.0));
-  float body = smoothstep(0.8 - 0.2 * reach, 0.8, len);
-  float cl = cos(ang + uSwirl) * 0.5 + 0.5;
-
-  vec2 pos = vec2(cos(uOrbit), sin(uOrbit)) * r0;
-  float d = distance(uv, pos);
-  vec2 head = vec2(cos(uOrbit), sin(uOrbit));
-  float lag = atan(head.x * dir.y - head.y * dir.x, dot(dir, head));
-  float trail = uTrail > 0.0 ? smoothstep(0.0, 0.35, lag) * exp(-max(lag, 0.0) * 2.6 / uTrail) : 0.0;
-  float v1 = (light2(1.5, 5.0, d) + trail * 0.6) * uHighlight;
-  v1 *= light1(1.0, 50.0, d0);
-  float band = v0 * smoothstep(1.0, mix(0.6, 1.0, n0 * 0.5), len) * body;
-  float heat = pow(clamp(band / 0.82, 0.0, 1.0), 3.0);
-  float bloom = light2(1.0, 160.0 / uGlow, max(len - r0, 0.0)) * smoothstep(0.4, 0.0, len - r0) * step(r0, len);
-
-  float v2 = smoothstep(1.0, mix(0.6, 1.0, n0 * 0.5), len);
-  float v3 = body;
-
-  vec3 colBase = mix(uColor1, uColor2, cl);
-  float fadeAmount = mix(1.0, 0.1, bgLuminance);
-
-  float echoD = abs(len - r0 - uEcho.x);
-  float echo = light1(1.0, 60.0, echoD) * smoothstep(0.12, 0.0, echoD) * uEcho.y;
-
-  vec3 darkCol = mix(uColor3, colBase, v0);
-  darkCol = (darkCol + v1) * v2 * v3 * (1.0 + uAwake + near * 0.35) + mix(colBase, vec3(1.0), 0.25) * heat * (0.28 + near * 0.3);
-  darkCol = clamp(darkCol + colBase * (bloom * 0.1 + echo), 0.0, 1.0);
-
-  vec3 lightCol = (colBase + v1) * mix(1.0, v2 * v3, fadeAmount);
-  lightCol = mix(uBackground, lightCol, clamp(v0 + echo, 0.0, 1.0));
-  lightCol = mix(lightCol, colBase, clamp(v0, 0.0, 1.0) * clamp(near * 0.4 + uAwake, 0.0, 0.6));
-  lightCol = clamp(mix(lightCol, vec3(1.0), clamp(v1 * 0.35, 0.0, 0.6)), 0.0, 1.0);
-
-  vec3 finalCol = mix(darkCol, lightCol, bgLuminance);
-  float alpha = max(max(finalCol.r, finalCol.g), finalCol.b);
-  return vec4(finalCol / (alpha + 1e-5), alpha);
-}
-
-vec2 toPlane(vec2 p, out float hit) {
-  float cx = cos(uTilt.x);
-  float sx = sin(uTilt.x);
-  float cy = cos(uTilt.y);
-  float sy = sin(uTilt.y);
-  vec3 ex = vec3(cy, 0.0, -sy);
-  vec3 ey = vec3(sy * sx, cx, cy * sx);
-  vec3 normal = vec3(sy * cx, -sx, cy * cx);
-  vec3 origin = vec3(0.0, 0.0, ${FOCAL.toFixed(1)});
-  vec3 ray = vec3(p, -${FOCAL.toFixed(1)});
-  float denom = dot(normal, ray);
-  float t = -dot(normal, origin) / (abs(denom) > 0.00001 ? denom : -0.00001);
-  hit = t > 0.0 ? 1.0 : 0.0;
-  vec3 q = origin + ray * t;
-  return vec2(dot(q, ex), dot(q, ey));
-}
+const material = `
+${flame}
+uniform float time;
+uniform vec2 touch;
+uniform float proximity;
 
 void main() {
-  vec2 uv = (gl_FragCoord.xy - uResolution * 0.5) / min(uResolution.x, uResolution.y) * 2.0;
-  uv *= uScale;
-  float hit = 1.0;
-  if (abs(uTilt.x) + abs(uTilt.y) > 0.0001) uv = toPlane(uv, hit);
-
-  float s = sin(uRotation);
-  float c = cos(uRotation);
-  uv = vec2(c * uv.x - s * uv.y, s * uv.x + c * uv.y);
-
-  vec4 col = draw(uv);
-  float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
-  float alpha = clamp(col.a * hit * uReveal * uOpacity + dither, 0.0, 1.0);
-  outColor = vec4(col.rgb * alpha * alpha, alpha);
+  vec2 p=vUv-.5;
+  float r=length(p);
+  if(r<.165||r>.5){outColor=vec4(0.);return;}
+  vec2 n=p/max(r,.0001);
+  float t=time;
+  float influence=proximity*bell(distance(p,touch)/.153);
+  vec2 drift=rotateBy(.13*t)*p;
+  // Fold a layer of rising vapour around a slow tangential current.
+  vec2 plume=rotateBy((r-.32)*1.75)*drift;
+  vec3 f=convection(plume*6.6+vec2(4.3,1.9),t*1.03);
+  vec2 warped=plume+vec2(f.x,f.z)*.044;
+  float fringe=mist(warped*19.8+vec2(3.21+.047*t, .15*t)+1.55*f.y);
+  float smoke=mist(p*7.04+vec2(f.z,f.y)*1.86+vec2(1.63,-.26*t));
+  float billow=2.*(smoke-.5);
+  float fluting=filament(f.z+.285*f.y);
+  float fold=filament(fringe-.5+.30*f.z);
+  // A soft broken shell of embers. No geometric stroke in the base pass.
+  float radius=.335+.006*sin(4.*drift.y+t*.45)+.012*influence;
+  float rise=.50+.5*n.y;
+  float x=r-radius;
+  float v=x+.100*f.x+.046*f.z+.012*billow;
+  float u=x+.048*f.x-.084*f.y+.038*(fringe-.5);
+  float w=x+.13*f.x-.075*f.z+.064*(fringe-.5);
+  float lane=bell(v/.032);
+  float curls=bell(u/.021)*(.33+.89*fold);
+  float whorl=bell(w/.05)*(.27+.91*fluting);
+  float streak=bell((v+.012*(fringe-.5))/.0065)*(.24+.78*fluting);
+  vec2 spin=rotateBy(.26*t)*n;
+  float sun=pow(abs(dot(spin,vec2(.842,.539))),4.);
+  float light= .47+.26*sun+.20*(fringe-.5)+.22*billow+.23*influence;
+  float body=lane*(.22+.58*fluting+.23*fold)+.52*curls+.60*whorl+.27*streak;
+  float fuel=body*light;
+  float bloom=bell((x+.05*f.x)/.071)*(.45+.44*sun);
+  float cloud=bell((v+.035*f.y-.018*rise)/(.062+.037*rise));
+  float plumeMask=smoothstep(.15,.83,smoke+f.y*.35);
+  vec3 ashes=mix(vec3(.29,.103,.054),vec3(.385,.235,.145),rise);
+  vec3 lightOut=temperature(fuel)+vec3(.25,.06,.008)*bloom;
+  lightOut+=cloud*ashes*plumeMask*(.45+.84*fold+.67*fluting);
+  lightOut*=smoothstep(.166,.26,r)*(1.-smoothstep(.422,.497,r));
+  outColor=emitLight(lightOut);
 }`;
 
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
-const compile = (gl, type, source) => {
-  const shader = gl.createShader(type);
-  if (!shader) return null;
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-  gl.deleteShader(shader);
-  return null;
-};
-
-const link = (gl) => {
-  const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
-  const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
-  const program = gl.createProgram();
-  if (!vertex || !fragment || !program) return null;
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.bindAttribLocation(program, 0, 'aPosition');
-  gl.linkProgram(program);
-  gl.deleteShader(vertex);
-  gl.deleteShader(fragment);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    gl.deleteProgram(program);
-    return null;
-  }
-  const uniforms = {};
-  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
-  for (let i = 0; i < count; i++) {
-    const info = gl.getActiveUniform(program, i);
-    if (info) uniforms[info.name] = gl.getUniformLocation(program, info.name);
-  }
-  return { program, uniforms };
-};
-
-export function mountOrb(container, reduced) {
-  const canvas = container.querySelector('canvas');
-  const settings = {
-    colors: ['#ff6a3d', '#ffc35c', '#4a1206'],
-    glow: 1.2,
-    intro: false,
-    backgroundColor: '#000',
-    size: 0.964,
-    opacity: 1,
-    hue: 0,
-    speed: 0.64,
-    bleed: 1.04,
-    wobble: 1,
-    highlight: 1.1,
-    trail: 1,
-    tiltX: 0,
-    tiltY: 0,
-    hoverIntensity: 0.62,
-    rotateOnHover: true,
-    followCursor: true,
-    clickPulse: false,
-  };
-  const gl = canvas?.getContext('webgl2', {
-    alpha: true,
-    premultipliedAlpha: true,
-    antialias: false,
-    depth: false,
-    stencil: false,
-  });
-  if (!container || !canvas || !gl) return undefined;
-
-  const program = link(gl);
-  if (!program) return undefined;
-  const u = program.uniforms;
-
-  const buffer = gl.createBuffer();
-  const vao = gl.createVertexArray();
-  gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-
-  const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  const reduce = reduced;
-  const cache = new Map();
-  const parse = (value) => {
-    if (cache.has(value)) return cache.get(value);
-    let rgb = [0, 0, 0];
-    if (probe) {
-      probe.clearRect(0, 0, 1, 1);
-      probe.fillStyle = '#000000';
-      probe.fillStyle = value;
-      probe.fillRect(0, 0, 1, 1);
-      const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data;
-      rgb = a ? [r / 255, g / 255, b / 255] : [0, 0, 0];
-    }
-    cache.set(value, rgb);
-    return rgb;
-  };
-  const shiftHue = (rgb, degrees) => {
-    if (!degrees) return rgb;
-    const angle = (degrees * Math.PI) / 180;
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    const [r, g, b] = rgb;
-    const y = 0.299 * r + 0.587 * g + 0.114 * b;
-    const i = 0.596 * r - 0.274 * g - 0.322 * b;
-    const q = 0.211 * r - 0.523 * g + 0.312 * b;
-    const ni = i * cos - q * sin;
-    const nq = i * sin + q * cos;
-    return [y + 0.956 * ni + 0.621 * nq, y - 0.272 * ni - 0.647 * nq, y - 1.106 * ni + 1.703 * nq];
-  };
-
-  const view = { width: 1, height: 1 };
-  const pointer = { x: 0, y: 0, inside: false };
-  const state = {
-    time: 0,
-    swirl: 0,
-    orbit: 0,
-    echo: 1,
-    rotation: 0,
-    hover: 0,
-    near: 0,
-    reachX: 0,
-    reachY: 0,
-    reachSpeedX: 0,
-    reachSpeedY: 0,
-    pulse: 0,
-    pulseSpeed: 0,
-    kick: settings.intro && !reduce ? 2.5 : 0,
-    reveal: settings.intro && !reduce ? 0 : 1,
-  };
-  let raf = 0;
-  let last = 0;
-  let visible = true;
-
-  const toOrb = (x, y) => {
-    const s = settings;
-    const side = Math.min(view.width, view.height);
-    const scale = 1 / (s.size * (1 + state.pulse));
-    let ux = ((x - view.width / 2) / side) * 2 * scale;
-    let uy = ((view.height / 2 - y) / side) * 2 * scale;
-    if (s.tiltX || s.tiltY) {
-      const ax = (-s.tiltX * Math.PI) / 180;
-      const ay = (s.tiltY * Math.PI) / 180;
-      const [cx, sx, cy, sy] = [Math.cos(ax), Math.sin(ax), Math.cos(ay), Math.sin(ay)];
-      const normal = [sy * cx, -sx, cy * cx];
-      const ray = [ux, uy, -FOCAL];
-      const denom = normal[0] * ray[0] + normal[1] * ray[1] + normal[2] * ray[2];
-      const t = -(normal[2] * FOCAL) / (Math.abs(denom) > 0.00001 ? denom : -0.00001);
-      if (t <= 0) return [99, 99];
-      const q = [ray[0] * t, ray[1] * t, FOCAL + ray[2] * t];
-      ux = q[0] * cy - q[2] * sy;
-      uy = q[0] * sy * sx + q[1] * cx + q[2] * cy * sx;
-    }
-    const sin = Math.sin(state.rotation);
-    const cos = Math.cos(state.rotation);
-    return [cos * ux - sin * uy, sin * ux + cos * uy];
-  };
-
-  const render = () => {
-    const s = settings;
-    const [c1, c2, c3] = s.colors.map((value) => shiftHue(parse(value), s.hue));
-    const reveal = state.reveal;
-    const back = reveal - 1;
-    const grow = 1 + 2.2 * back * back * back + 1.2 * back * back;
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.useProgram(program.program);
-    gl.bindVertexArray(vao);
-    gl.uniform2f(u.uResolution, canvas.width, canvas.height);
-    gl.uniform1f(u.uTime, state.time);
-    gl.uniform2f(u.uReach, state.reachX, state.reachY);
-    gl.uniform1f(u.uNear, state.near);
-    gl.uniform1f(u.uAwake, state.hover * s.hoverIntensity * 0.18);
-    gl.uniform1f(u.uRotation, state.rotation);
-    gl.uniform3fv(u.uBackground, parse(s.backgroundColor));
-    gl.uniform3fv(u.uColor1, c1);
-    gl.uniform3fv(u.uColor2, c2);
-    gl.uniform3fv(u.uColor3, c3);
-    gl.uniform1f(u.uScale, 1 / (s.size * (1 + state.pulse) * (0.62 + 0.38 * grow)));
-    gl.uniform1f(u.uWobble, s.wobble);
-    gl.uniform1f(u.uGlow, s.glow);
-    gl.uniform1f(u.uBleed, s.bleed);
-    gl.uniform1f(u.uHighlight, s.highlight);
-    gl.uniform2f(u.uEcho, state.echo * 0.55, state.echo < 1 ? (1 - state.echo) * (1 - state.echo) : 0);
-    gl.uniform1f(u.uSwirl, state.swirl);
-    gl.uniform1f(u.uOrbit, state.orbit);
-    gl.uniform1f(
-      u.uReveal,
-      Math.min(1, reveal / 0.55) * Math.min(1, reveal / 0.55) * (3 - 2 * Math.min(1, reveal / 0.55))
-    );
-    gl.uniform1f(u.uOpacity, s.opacity);
-    gl.uniform1f(u.uTrail, s.trail);
-    gl.uniform2f(u.uTilt, (-s.tiltX * Math.PI) / 180, (s.tiltY * Math.PI) / 180);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (!container.classList.contains('lit')) container.classList.add('lit');
-  };
-
-  const frame = (now) => {
-    raf = 0;
-    if (!visible || document.hidden || gl.isContextLost()) return;
-    const s = settings;
-    const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
-    last = now;
-    if (s.paused) {
-      state.reveal = 1;
-      render();
-      last = 0;
-      return;
-    }
-    const motion = reduce ? 0 : 1;
-    const [px, py] = toOrb(pointer.x, pointer.y);
-    const distance = Math.hypot(px, py);
-    const region = pointer.inside && motion ? clamp((1.45 - distance) / 0.4, 0, 1) : 0;
-    const zone = region * region * (3 - 2 * region);
-    const aimed = zone * clamp((distance - 0.15) / 0.45, 0, 1);
-    const near = zone > 0.5;
-    const target = s.forceHoverState ? 1 : zone;
-    state.hover += (target - state.hover) * (1 - Math.exp(-dt / 0.16));
-    const reach = 0.075 * s.hoverIntensity * aimed;
-    const goalX = distance > 0.0001 ? (px / distance) * reach : 0;
-    const goalY = distance > 0.0001 ? (py / distance) * reach : 0;
-    state.reachSpeedX += (70 * (goalX - state.reachX) - 7 * state.reachSpeedX) * dt;
-    state.reachSpeedY += (70 * (goalY - state.reachY) - 7 * state.reachSpeedY) * dt;
-    state.reachX += state.reachSpeedX * dt;
-    state.reachY += state.reachSpeedY * dt;
-    state.near += (aimed * s.hoverIntensity - state.near) * (1 - Math.exp(-dt / 0.12));
-
-    const step = dt * s.speed * motion;
-    state.time += step;
-    state.swirl += step * 2 * (1 + state.kick);
-    state.echo = Math.min(1, state.echo + dt / 1.2);
-    if (s.rotateOnHover) state.rotation += dt * 0.3 * state.hover * motion;
-
-    const aim = Math.atan2(py, px);
-    if (s.followCursor && near && motion) {
-      const delta = Math.atan2(Math.sin(aim - state.orbit), Math.cos(aim - state.orbit));
-      state.orbit += delta * (1 - Math.exp(-dt * 6));
-    } else {
-      state.orbit -= step;
-    }
-    state.orbit = Math.atan2(Math.sin(state.orbit), Math.cos(state.orbit));
-
-    state.pulseSpeed += (-170 * state.pulse - 11 * state.pulseSpeed) * dt;
-    state.pulse += state.pulseSpeed * dt;
-    state.kick *= Math.exp(-dt * 2.5);
-
-    if (!s.intro || reduce) state.reveal = 1;
-    else if (state.reveal < 1) state.reveal = Math.min(1, state.reveal + dt / INTRO_SECONDS);
-
-    render();
-    raf = requestAnimationFrame(frame);
-  };
-
+export function mountOrb(host, reduce) {
+  const canvas = host.querySelector('canvas');
+  const gpu = graphics(canvas);
+  if (!gpu) return;
+  const { gl, program, draw } = gpu;
+  const paint = program(material);
+  const target = [0, 0],
+    tip = [0, 0];
+  let raf = 0,
+    stamp = 0,
+    clock = 2.7,
+    strength = 0,
+    aim = 0,
+    visible = true;
   const wake = () => {
-    if (!reduce && !raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
   };
-
-  const resize = () => {
-    const s = settings;
-    const width = Math.max(1, container.clientWidth);
-    const height = Math.max(1, container.clientHeight);
-    const ratio = Math.min(devicePixelRatio || 1, 1.75, 1100 / Math.max(width, height));
-    view.width = width;
-    view.height = height;
-    canvas.width = Math.max(1, Math.round(width * ratio));
-    canvas.height = Math.max(1, Math.round(height * ratio));
-    render();
+  function frame(now) {
+    raf = 0;
+    if (!visible || gl.isContextLost() || document.hidden) return;
+    if (!reduce) wake();
+    if (stamp && now - stamp < 22) return;
+    const dt = stamp ? Math.min(0.066, (now - stamp) * 0.001) : 0;
+    stamp = now;
+    clock += dt;
+    const ease = 1 - Math.exp(-dt * 11);
+    strength += (aim - strength) * ease;
+    for (let i = 0; i < 2; i++) tip[i] += (target[i] - tip[i]) * ease;
+    const u = paint();
+    gl.uniform1f(u.time, clock);
+    gl.uniform2f(u.touch, tip[0], tip[1]);
+    gl.uniform1f(u.proximity, strength);
+    draw();
+    gpu.showWhenReady(host);
+  }
+  function resize() {
+    const width = host.clientWidth;
+    if (!width) return;
+    const pixelWidth = Math.min(980, Math.round(width * Math.min(devicePixelRatio || 1, 1.8)));
+    if (canvas.width !== pixelWidth || canvas.height !== pixelWidth)
+      canvas.width = canvas.height = pixelWidth;
+    stamp = 0;
     wake();
-  };
-
-  const locate = (event) => {
-    const rect = container.getBoundingClientRect();
-    pointer.x = event.clientX - rect.left;
-    pointer.y = event.clientY - rect.top;
-    pointer.inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
-  };
-
-  const onPointerMove = (event) => {
-    if (!visible || reduce) return;
-    locate(event);
-    if (!settings.paused) wake();
-  };
-
-  const onPointerUp = (event) => {
-    if (event.pointerType !== 'mouse') pointer.inside = false;
-  };
-
-  const onPointerLeave = () => {
-    pointer.inside = false;
-  };
-
-  const onVisibility = () => {
-    last = 0;
-    wake();
-  };
-
-  const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(container);
-  const intersection = new IntersectionObserver((entries) => {
-    visible = entries.some((entry) => entry.isIntersecting);
-    if (visible) {
-      last = 0;
-      wake();
-    }
+  }
+  function move(e) {
+    if (reduce || !visible || e.pointerType !== 'mouse') return;
+    const b = host.getBoundingClientRect();
+    target[0] = (e.clientX - b.left) / b.width - 0.5;
+    target[1] = 0.5 - (e.clientY - b.top) / b.height;
+    aim = Math.hypot(...target) < 0.485 ? 1 : 0;
+  }
+  function leave() {
+    aim = 0;
+  }
+  function change() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    stamp = 0;
+    if (!document.hidden && visible) wake();
+    else leave();
+  }
+  const sizes = new ResizeObserver(resize);
+  sizes.observe(host);
+  const visibility = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    change();
   });
-  intersection.observe(container);
-  window.addEventListener('pointermove', onPointerMove, { passive: true });
-
-  window.addEventListener('pointerup', onPointerUp, { passive: true });
-  window.addEventListener('pointercancel', onPointerUp, { passive: true });
-  document.documentElement.addEventListener('pointerleave', onPointerLeave);
-  document.addEventListener('visibilitychange', onVisibility);
+  visibility.observe(host);
+  document.addEventListener('visibilitychange', change);
+  window.addEventListener('pointermove', move, { passive: true });
+  document.documentElement.addEventListener('pointerleave', leave);
   resize();
-
   return () => {
     cancelAnimationFrame(raf);
-    resizeObserver.disconnect();
-    intersection.disconnect();
-    window.removeEventListener('pointermove', onPointerMove);
-
-    window.removeEventListener('pointerup', onPointerUp);
-    window.removeEventListener('pointercancel', onPointerUp);
-    document.documentElement.removeEventListener('pointerleave', onPointerLeave);
-    document.removeEventListener('visibilitychange', onVisibility);
-    gl.deleteProgram(program.program);
-    gl.deleteBuffer(buffer);
-    gl.deleteVertexArray(vao);
-    if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
+    sizes.disconnect();
+    visibility.disconnect();
+    window.removeEventListener('pointermove', move);
+    document.documentElement.removeEventListener('pointerleave', leave);
+    document.removeEventListener('visibilitychange', change);
+    gpu.dispose();
   };
 }

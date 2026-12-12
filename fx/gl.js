@@ -112,9 +112,43 @@ export function graphics(canvas) {
     gl.bindTexture(gl.TEXTURE_2D, target.texture);
     gl.uniform1i(location, unit);
   }
+  // A submitted draw may still be in the GPU queue on the first Safari
+  // paint. Retain the poster until the first complete frame is available.
+  let pending = 0,
+    sync = null,
+    presented = false;
+  function showWhenReady(host) {
+    if (presented || pending) return;
+    sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    const commit = () => {
+      if (gl.isContextLost()) return;
+      if (sync && gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.UNSIGNALED) {
+        pending = requestAnimationFrame(commit);
+        return;
+      }
+      if (sync) gl.deleteSync(sync);
+      sync = null;
+      pending = 0;
+      presented = true;
+      host.classList.remove('still');
+      host.classList.add('lit');
+    };
+    pending = requestAnimationFrame(commit);
+  }
   function dispose() {
+    cancelAnimationFrame(pending);
+    if (sync && !gl.isContextLost()) gl.deleteSync(sync);
     for (const p of programs) gl.deleteProgram(p);
     for (const b of buffers) b.remove();
   }
-  return { gl, program, buffer, sample, draw: () => gl.drawArrays(gl.TRIANGLES, 0, 3), dispose };
+  return {
+    gl,
+    program,
+    buffer,
+    sample,
+    showWhenReady,
+    draw: () => gl.drawArrays(gl.TRIANGLES, 0, 3),
+    dispose,
+  };
 }

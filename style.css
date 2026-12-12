@@ -1,4 +1,4 @@
-/* Memento Food · 09 */
+/* Memento Food · 10 */
 :root {
   color-scheme: dark;
   --ivory: #fff6e6;
@@ -308,70 +308,23 @@ body:has(dialog[open]) #scroll-cue {
   height: var(--orb);
   overflow: visible;
 }
-#orb canvas,
-#ether canvas {
+#orb canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-#orb:before,
-#orb:after {
+/* Render the poster until the first full frame, including on slow GPUs. */
+#orb:not(.lit) canvas,
+#hearth:not(.lit) canvas {
+  opacity: 0;
+}
+
+#orb:not(.lit)::before {
   content: '';
   position: absolute;
-  border-radius: 50%;
-  inset: 11.5%;
-  pointer-events: none;
-}
-#orb:before {
-  background: conic-gradient(
-    from 25deg,
-    #742204,
-    #ff9b42 13%,
-    #ffdec0 18%,
-    #ff7733 26%,
-    #521400 37%,
-    #a6380c 48%,
-    #f78140 64%,
-    #ffd677 69%,
-    #e65927 72%,
-    #682406 90%,
-    #742204
-  );
-  mask-image: radial-gradient(
-    closest-side,
-    transparent 71%,
-    #0001 82%,
-    #0009 93%,
-    #000 98.5%,
-    transparent 100%
-  );
-  -webkit-mask-image: radial-gradient(
-    closest-side,
-    transparent 71%,
-    #0001 82%,
-    #0009 93%,
-    #000 98.5%,
-    transparent 100%
-  );
-  animation: fallback-turn 14s linear infinite;
-}
-#orb:after {
-  box-shadow:
-    inset 0 0 calc(var(--orb) * 0.05) #ff7d2829,
-    0 0 calc(var(--orb) * 0.05) #e25f2220;
-}
-#orb.lit:before {
-  display: none;
-}
-#orb.lit:after {
-  opacity: 0.38;
-  filter: blur(10px);
-}
-@keyframes fallback-turn {
-  to {
-    transform: rotate(360deg);
-  }
+  inset: 0;
+  background: center / contain no-repeat url('assets/brand/halo.webp');
 }
 /* The fire layer moves into the top layer with the product dialog.
    The probe resolves the CSS gutter including clamps and safe areas. */
@@ -381,6 +334,7 @@ body:has(dialog[open]) #scroll-cue {
   pointer-events: none;
   z-index: 5;
   overflow: hidden;
+  mix-blend-mode: screen;
 }
 #hearth canvas {
   width: 100%;
@@ -412,11 +366,103 @@ body:has(dialog[open]) #scroll-cue {
 }
 #hearth.still::before,
 #hearth.still::after {
-  background: url('assets/brand/ember.webp') left center / 100% 100% no-repeat;
+  --fuel-y: 58%;
+  background: url('assets/brand/ember.webp') left var(--fuel-y) / 100% auto no-repeat;
+  -webkit-mask-image: linear-gradient(transparent, black 16% 90%, transparent);
+  mask-image: linear-gradient(transparent, black 16% 90%, transparent);
+}
+#hearth.still::after {
+  --fuel-y: 50%;
 }
 .hero-mark {
   width: calc(var(--orb) * 0.388);
   transform: translate(-50%, -50.2%);
+}
+
+/* The original MEMENTO paths stay white. Apply heat only to the script mask. */
+.lockup {
+  position: relative;
+  display: block;
+  width: 100%;
+  isolation: isolate;
+}
+.food-glow {
+  position: absolute;
+  pointer-events: none;
+  left: 77.54491%;
+  top: 0.74074%;
+  width: 22.30539%;
+  height: 98.88889%;
+  --inner: 1.2px;
+  --outer: 4.7px;
+  --power: 0.72;
+  filter: drop-shadow(0 0 var(--inner) rgba(255, 131, 25, var(--power)))
+    drop-shadow(0 0 var(--outer) #fc561ba6);
+  animation: smoulder 4.7s ease-in-out infinite;
+}
+.hero-mark .food-glow {
+  top: 0.17606%;
+  left: 0.15723%;
+  width: 99.0566%;
+  height: 99.47183%;
+  --inner: calc(var(--orb) * 0.0049);
+  --outer: calc(var(--orb) * 0.022);
+  --power: 0.78;
+}
+.food-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 42% 52%, #ffffdf 0%, #fff8bea3 12%, transparent 34%) 48% 52% / 225% 190%,
+    linear-gradient(
+        121deg,
+        #f76219,
+        #ffae36 16%,
+        #fff8ad 26%,
+        #ff8a24 40%,
+        #ffce5f 51%,
+        #fff9d6 61%,
+        #ffd768 70%,
+        #ff6a17 85%,
+        #ffe98d
+      )
+      50% 50% / 236% 150%;
+  -webkit-mask: url('assets/brand/food.svg') center / 100% 100% no-repeat;
+  mask: url('assets/brand/food.svg') center / 100% 100% no-repeat;
+  animation: move-heat 8.5s ease-in-out infinite alternate;
+}
+@keyframes move-heat {
+  0% {
+    background-position:
+      0 40%,
+      9% 15%;
+  }
+  52% {
+    background-position:
+      66% 80%,
+      68% 50%;
+  }
+  100% {
+    background-position:
+      98% 20%,
+      100% 94%;
+  }
+}
+@keyframes smoulder {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  45% {
+    opacity: 1;
+  }
+  67% {
+    opacity: 0.94;
+  }
+  80% {
+    opacity: 0.99;
+  }
 }
 .hero-mark img,
 .brand img {
@@ -845,22 +891,62 @@ body:has(dialog[open]) #scroll-cue {
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
+
 .card-title button {
-  color: #fff;
   text-align: left;
   letter-spacing: inherit;
   text-wrap: inherit;
   transition:
-    color 0.34s ease,
-    text-shadow 0.46s ease;
+    color 0.22s ease-out,
+    text-shadow 0.34s ease-out;
 }
-.product-card.is-hot .card-title button {
-  color: #fff3bd;
-  text-shadow:
-    0 0 5px #ffb149cc,
-    0 0 15px #fd7105bd,
-    0 0 34px #ff470587,
-    0 2px 54px #cf320533;
+@property --flare {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 25%;
+}
+@keyframes flare-name {
+  0% {
+    --flare: 6%;
+  }
+  100% {
+    --flare: 94%;
+  }
+}
+/* Do not rely on photo decoding or emulated mouse events to light the label. */
+.product-card.is-hot .card-title,
+:root[data-input='keyboard'] .card-title:focus-within {
+  --heat-name: #fff3bd;
+  --light-name:
+    0 0 0.06em #fff7c0, 0 0 0.17em #ffae30, 0 0 0.32em #ff7710dd, 0 0 0.65em #ff4d00b8, 0 0 1.15em #ff450065;
+  --glint: flare-name 2.2s ease-in-out alternate infinite;
+}
+@media (any-hover: hover) {
+  .product-card:hover .card-title {
+    --heat-name: #fff3bd;
+    --light-name:
+      0 0 0.06em #ffe589c7, 0 0 0.18em #ff9600ee, 0 0 0.35em #ff6300cc, 0 0 0.69em #ff4100bb,
+      0 0 1.15em #ff450070;
+    --glint: flare-name 2.2s ease-in-out alternate infinite;
+  }
+}
+.card-title button {
+  color: var(--heat-name, #fff);
+  text-shadow: var(--light-name, none);
+  animation: var(--glint, none);
+}
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .card-title button {
+    background-image: linear-gradient(
+      116deg,
+      var(--heat-name, #fff) calc(var(--flare) - 48%),
+      #fff var(--flare),
+      var(--heat-name, #fff) calc(var(--flare) + 52%)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 }
 .card-purchase,
 .player-purchase {
@@ -1051,7 +1137,7 @@ dialog::backdrop {
   min-width: 0;
 }
 .player-heading h2 {
-  font: 400 clamp(38px, 4.2vw, 74px)/1.18 var(--script);
+  font: 400 clamp(35px, min(4.2vw, 7.3dvh), 74px)/1.18 var(--script);
   letter-spacing: -0.043em;
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -2191,7 +2277,6 @@ footer {
 }
 @media (max-width: 599px) {
   :root {
-    --page-pad: clamp(20px, 5.6vw, 29px);
     --head: 76px;
     --dock-size: min(9.4vw, 44px);
     --bottom: calc(12px + env(safe-area-inset-bottom));
@@ -2430,7 +2515,6 @@ footer {
 }
 @media (max-width: 359px) {
   :root {
-    --page-pad: 16px;
     --dock-size: 9.2vw;
   }
 
@@ -2580,7 +2664,7 @@ footer {
     padding: 9px 16px;
   }
 }
-@media (orientation: landscape) and (max-height: 365px) {
+@media (orientation: landscape) and (max-height: 389px) {
   .player-heading h2 {
     font-size: clamp(22px, 3.8vw, 27px);
   }
@@ -2683,7 +2767,7 @@ footer {
     padding-top: 10px;
   }
 }
-@media (orientation: landscape) and (max-height: 365px) {
+@media (orientation: landscape) and (max-height: 389px) {
   .player-ingredients ul {
     font-size: 10px;
     line-height: 1.2;
@@ -2693,6 +2777,238 @@ footer {
     height: 30px;
   }
 }
+/* Keep the action rail below long names and ingredient lists on shallow displays. */
+@media (orientation: landscape) and (min-height: 601px) and (max-height: 780px) {
+  .player-copy {
+    top: calc(var(--head) + 3dvh + env(safe-area-inset-top));
+  }
+  .stage-arrow {
+    bottom: calc(var(--stage-bottom) + var(--stage-size) * 0.19 - 29px);
+  }
+  .player-ingredients ul {
+    font-size: clamp(13px, min(1.02vw, 2.1dvh), 16px);
+    line-height: 1.54;
+  }
+  .player-purchase {
+    margin-block: 10px 0;
+    gap: 9px;
+  }
+}
+/* One measurement drives the two 20% side lights and all page sections.
+   System controls and full-screen dialogs keep their own touch target sizes. */
+@media (max-width: 760px), (max-width: 1023px) and (max-height: 600px) {
+  :root {
+    --page-pad: 20vw;
+  }
+  .hero {
+    --orb: min(91svh, 85.5vw);
+  }
+  .hero-mark {
+    width: calc(var(--orb) * 0.404);
+  }
+  .topbar-inner {
+    min-width: 0;
+  }
+  .topbar .brand {
+    width: min(31vw, 172px);
+  }
+  .top-actions {
+    gap: 0;
+  }
+  #language-toggle {
+    padding: 0 0 0 4px;
+    gap: 3px;
+  }
+  .product-grid {
+    column-gap: 4.1vw;
+  }
+  .category-copy .copy-inner {
+    width: 85%;
+  }
+  .category-copy h2 {
+    font-size: min(25.5cqi, 16svh);
+  }
+  .category-copy .long {
+    font-size: min(14.55cqi, 12svh);
+  }
+  .category-copy p {
+    font-size: min(5.1cqi, 4.35svh);
+  }
+  .venue-section h2,
+  .closing-title {
+    font-size: clamp(28px, 7.85vw, 56px);
+    text-wrap: balance;
+  }
+  .social-tile span {
+    font-size: min(3.25vw, 22px);
+  }
+  .social-tile {
+    height: clamp(166px, 37vw, 250px);
+  }
+  .place-tile {
+    min-height: clamp(230px, 70vw, 380px);
+  }
+  .place-details strong {
+    font-size: min(7vw, 39px);
+  }
+  .place-details span:last-child {
+    font-size: clamp(13px, 3.55vw, 18px);
+  }
+  .place-tile .icon {
+    width: clamp(24px, 6.6vw, 42px);
+  }
+  .hours-tile,
+  .contact-tile {
+    padding: 24px min(3vw, 16px);
+  }
+  .hours-tile .brand {
+    width: min(41vw, 214px);
+    margin-bottom: 14px;
+  }
+  .hours-row span:last-child {
+    font-size: min(7.7vw, 42px);
+  }
+  .hours-row span:first-child {
+    font-size: clamp(10px, 2.65vw, 14px);
+  }
+  .contact-tile #phone {
+    font-size: min(7vw, 38px);
+  }
+  .contact-tile #email {
+    font-size: clamp(13px, 3.75vw, 18px);
+  }
+  .info-section {
+    --inset: min(3vw, 22px);
+  }
+  footer {
+    gap: 1.75vw;
+  }
+  footer .privacy-links {
+    min-width: 0;
+  }
+  footer .privacy-links button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  footer .privacy-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  footer .privacy-links button {
+    min-height: 33px;
+    text-align: left;
+    font-size: clamp(11px, 3vw, 13px);
+  }
+  .studio img {
+    width: min(24.5vw, 130px);
+  }
+  .studio {
+    font-size: clamp(10px, 2.8vw, 13px);
+  }
+  .player .topbar-inner {
+    width: calc(100% - 2 * max(5.6vw, env(safe-area-inset-left), env(safe-area-inset-right)));
+  }
+  .player-copy {
+    --page-pad: max(7vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .player #hearth {
+    opacity: 0.58;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .category-copy .copy-inner {
+    width: 100%;
+  }
+  .category-copy h2 {
+    font-size: min(29.5cqi, 12svh);
+  }
+  .category-copy .long {
+    font-size: min(14.55cqi, 9svh);
+  }
+  .category-copy p {
+    font-size: min(5.72cqi, 3.1svh);
+  }
+  .category-image {
+    object-position: 86% 54%;
+  }
+}
+@media (max-width: 619px) and (orientation: portrait), (max-width: 520px) {
+  .product-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(24px, 6vw, 34px);
+    /* A click on a category arrow lands the first photo inside the focus square. */
+    scroll-margin-top: max(var(--head), calc(50svh - 80vw + clamp(24px, 8vw, 40px)));
+  }
+  .card-details {
+    margin: 9px 1.6% 0;
+  }
+  .card-title {
+    font-size: clamp(29px, 8.35vw, 46px);
+  }
+  .card-purchase .price {
+    font-size: clamp(22px, 6.75vw, 33px);
+  }
+  .card-purchase {
+    gap: 13px;
+    margin: 12px 0 6px;
+  }
+  .card-purchase .add-button {
+    width: 42px;
+    height: 42px;
+  }
+  .card-ingredients {
+    font-size: clamp(13px, 3.5vw, 16px);
+    line-height: 1.55;
+  }
+  .social-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .social-tile {
+    height: clamp(196px, 56vw, 304px);
+    padding: clamp(14px, 4vw, 20px);
+  }
+  .social-tile span {
+    font-size: clamp(18px, 4.8vw, 25px);
+  }
+  .bread {
+    width: auto;
+    height: 84%;
+  }
+  .social-tile .icon {
+    width: 23px;
+  }
+}
+@media (max-width: 1023px) and (max-height: 600px) and (orientation: landscape) {
+  .category-copy .copy-inner {
+    width: 73%;
+  }
+  .category-copy p {
+    font-size: min(5.1cqi, 4svh);
+  }
+  .player-copy {
+    --page-pad: max(4vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .visit-grid {
+    grid-template-columns: 1fr;
+  }
+  .place-tile {
+    grid-row: auto;
+    min-height: 58svh;
+  }
+  .social-tile {
+    height: 44vw;
+  }
+  .social-tile span {
+    font-size: 2.9vw;
+  }
+  .bread {
+    width: auto;
+    height: 76%;
+  }
+}
+
 /* An itemized receipt and one studio link, without order submission. */
 .summary-modal .sheet-heading {
   margin-bottom: 12px;
