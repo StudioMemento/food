@@ -1,69 +1,225 @@
 <!doctype html>
 <html lang="it">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#050505"><title>Memento Food — Burgers · Beer · Good times</title>
-  <meta name="description" content="Memento Food. Cucina, cocktail e momenti da ricordare. Esplora il nostro menù fotografico interattivo.">
-  <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/brand/memento.svg" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="v2.css"><link rel="stylesheet" href="v4.css"><link rel="stylesheet" href="v5.css"><link rel="stylesheet" href="v6.css">
-</head>
-<body>
-  <canvas id="ambient-particles" aria-hidden="true"></canvas>
-  <a class="skip-link" href="#panini">Vai al menù</a>
-  <svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
-    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
-    <symbol id="i-right" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></symbol>
-    <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol>
-    <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
-    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8Zm4 0V6a3 3 0 0 1 6 0v2"/></symbol>
-    <symbol id="i-phone" viewBox="0 0 24 24"><path d="m7 3 3 5-3 2a15 15 0 0 0 7 7l2-3 5 3v3a1 1 0 0 1-1 1C10 21 3 14 3 4a1 1 0 0 1 1-1h3Z"/></symbol>
-    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
-    <symbol id="i-burger" viewBox="0 0 24 24"><path d="M4 9a8 6 0 0 1 16 0H4ZM3 13h18M4 17h16a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z"/></symbol>
-    <symbol id="i-plate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M3 3v6m-2-6v4a2 2 0 0 0 4 0V3M3 9v12M21 3v18"/></symbol>
-    <symbol id="i-food" viewBox="0 0 24 24"><path d="M6 3v7m-3-7v5c0 3 6 3 6 0V3M6 10v11M18 3c-3 4-4 8 0 9V3Zm0 9v9"/></symbol>
-    <symbol id="i-bites" viewBox="0 0 24 24"><path d="m5 10 2 11h10l2-11H5ZM8 10 7 3m5 7V2m4 8 1-7"/></symbol>
-    <symbol id="i-cake" viewBox="0 0 24 24"><path d="m4 12 12-7 4 7v8H4v-8Zm0 0h16M4 16h16"/><circle cx="16" cy="3" r="1"/></symbol>
-    <symbol id="i-beer" viewBox="0 0 24 24"><path d="M5 7h12v14H5V7Zm12 2h3v8h-3M9 11v6m4-6v6M5 7V4h12v3"/></symbol>
-    <symbol id="i-wine" viewBox="0 0 24 24"><path d="M7 3h10l1 6a6 6 0 0 1-12 0l1-6Zm5 12v6m-4 0h8M6 8h12"/></symbol>
-    <symbol id="i-cocktail" viewBox="0 0 24 24"><path d="m3 5 9 9 9-9H3Zm9 9v7m-4 0h8M14 5l4-3h3"/></symbol>
-    <symbol id="i-digestif" viewBox="0 0 24 24"><path d="m6 5 2 15h8l2-15H6ZM7 10h10"/></symbol>
-    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></symbol>
-    <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
-    <symbol id="i-venue" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 4h2m3 0h2m-7 3h2m3 0h2"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8V4Z"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
-<symbol id="i-outward" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>  </defs></svg>
-  <div id="header-home"><header id="topbar" class="topbar"><div class="header-blur" aria-hidden="true"><i></i><i></i><i></i></div><div class="topbar-inner shell">
-    <a class="brand" href="#home" aria-label="Memento Food — home"><img src="assets/brand/memento.svg" width="165" height="15" alt="Memento"><span>food</span></a>
-    
-    <div class="top-actions"><button class="icon-button call-button" data-call aria-label="Chiama"><svg class="icon"><use href="#i-phone"/></svg></button><div class="language-switch" id="language" role="group" aria-label="Lingua / Language"><span class="language-indicator" aria-hidden="true"></span><button type="button" data-language="it" lang="it" aria-label="Italiano" aria-pressed="true">IT</button><button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button><button type="button" data-language="de" lang="de" aria-label="Deutsch" aria-pressed="false">DE</button><button type="button" data-language="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button><button type="button" data-language="es" lang="es" aria-label="Español" aria-pressed="false">ES</button></div></div>
-  </div></header></div>
-  <main id="main">
-    <section class="hero" id="home" aria-labelledby="hero-title"><div class="hero-center shell"><div class="hero-mark"><h1 id="hero-title"><img src="assets/brand/memento.svg" width="825" height="75" alt="Memento" fetchpriority="high" draggable="false"><span>food</span></h1></div><div class="hero-actions"><a class="hero-action" href="#panini"><span data-copy="explore">Esplora il menù</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a><button class="hero-action" data-book><span data-copy="bookTable">Prenota un tavolo</span><svg class="icon" aria-hidden="true"><use href="#i-outward"/></svg></button></div><a href="#hours" class="hero-status"><i class="status-light" aria-hidden="true"></i><span data-status></span></a></div></section>
-    <div id="catalog"><p class="shell loading" role="status">Il menù sta arrivando…</p></div>
-    <section class="venue-section" id="locale"><div class="venue-gallery" id="venue-gallery"><div class="venue-images"><img id="venue-image" src="assets/venue/v5/exterior-v5.webp" alt="L’esterno di Memento Food" loading="lazy" width="1536" height="1024"></div><div class="venue-shade" aria-hidden="true"></div><div class="venue-caption shell"><p id="venue-title">La serata comincia fuori.</p></div><div class="gallery-controls"><button class="icon-button" data-gallery-step="-1" aria-label="Foto precedente"><svg class="icon"><use href="#i-left"/></svg></button><div class="gallery-dots" id="gallery-dots"></div><button class="icon-button" data-gallery-step="1" aria-label="Foto successiva"><svg class="icon"><use href="#i-right"/></svg></button></div></div></section>
-    <section class="booking-section shell" id="prenota"><div class="section-heading"><h2 data-v2="bookTitle">Il tuo tavolo.</h2></div><div id="booking-root"></div></section><section class="social-section shell" id="social"><div class="social-heading"><div><p class="eyebrow">SOCIALS</p><h2 data-copy="socialTitle">Il gusto si condivide.</h2></div><p data-copy="socialCaption">Ispirazioni, dettagli e nuove esperienze dal mondo Memento.</p></div><div id="social-feed"></div></section>
-    <section class="info-section shell" id="info">
-      <div class="closing-grid">
-        <div class="closing-statement"><p class="eyebrow" data-v4="seeYou">CI VEDIAMO QUI</p><h2 data-v4="closingTitle">STESSO POSTO.<br>NUOVI RICORDI.</h2><a class="closing-status" href="#hours"><i class="status-light"></i><span data-status></span><svg class="icon"><use href="#i-down"/></svg></a></div>
-        <div class="closing-brand"><a class="brand" href="#home" aria-label="Memento Food — home"><img src="assets/brand/memento.svg" width="165" height="15" alt="Memento"><span>food</span></a><span>BURGERS · BEER · GOOD TIMES</span></div>
-        <a class="location-photo" href="https://www.google.com/maps/search/?api=1&amp;query=Memento%20Studio%20Piazza%20Trento%2012" target="_blank" rel="noopener noreferrer" aria-label="Piazza Trento 12 — Google Maps"><img src="assets/venue/v5/exterior-v5.webp" alt="Memento Food, l’esterno del locale immaginario" loading="lazy" width="1536" height="1024"><span class="location-label"><small data-v4="openMaps">APRI IN GOOGLE MAPS</small><strong>Piazza Trento 12</strong><svg class="icon"><use href="#i-outward"/></svg></span></a>
-        <div class="closing-details"><a class="contact-tile address-tile" href="https://www.google.com/maps/search/?api=1&amp;query=Memento%20Studio%20Piazza%20Trento%2012" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-pin"/></svg><div><small data-v4="where">DOVE</small><strong>Piazza Trento 12</strong><span>Memento Studio</span></div><svg class="icon tile-arrow"><use href="#i-outward"/></svg></a><div class="contact-tile hours-tile"><svg class="icon"><use href="#i-clock"/></svg><div><small data-v4="hours">ORARI</small><div id="hours" class="hours"></div></div></div><div class="contact-pair"><button class="contact-tile" data-call><svg class="icon"><use href="#i-phone"/></svg><small data-v4="contact">CONTATTI</small><strong>Memento Studio</strong><svg class="icon tile-arrow"><use href="#i-outward"/></svg></button><a class="contact-tile" href="mailto:info@mementostudio.it"><svg class="icon"><use href="#i-mail"/></svg><small>EMAIL</small><strong>info@mementostudio.it</strong><svg class="icon tile-arrow"><use href="#i-outward"/></svg></a></div></div>
-      </div>
-      <div class="closing-invite"><span data-v4="oneMore">Un altro giro?</span><button class="line-link" data-book><span data-v2="bookNow">Scegli un tavolo</span><svg class="icon"><use href="#i-outward"/></svg></button></div>
-      <footer class="footer"><p>© 2026 Memento Studio <span data-copy="concept">— concept experience</span></p><a href="https://mementostudio.it" target="_blank" rel="noopener noreferrer">mementostudio.it</a><div class="privacy-links"><button data-policy="privacy">Privacy</button><button data-policy="cookies">Cookie policy</button><button data-cookie-settings data-v2="privacySettings">Preferenze privacy</button></div></footer>
-    </section>
-  </main>
-  <div id="dock-home"><div class="dock-wrap" id="dock"><nav class="dock-islands" aria-label="Categorie del menù" id="dock-nav"></nav></div></div>
-  <dialog class="player" id="player" aria-labelledby="player-title"><button class="player-close icon-button" id="player-close" aria-label="Torna al menù"><svg class="icon"><use href="#i-close"/></svg></button><div class="swipe-hand" aria-hidden="true"><svg viewBox="0 0 40 56" fill="none"><path d="M16 31V14a3 3 0 0 1 6 0v13-7a3 3 0 0 1 6 0v9-5a3 3 0 0 1 6 0v11c0 9-5 15-13 15-5 0-8-3-11-8l-5-8c-2-4 3-7 5-3l6 7"/><path class="hand-arrow" d="m13 7 6-5 6 5M19 2v5"/></svg></div><div class="player-content" id="player-content"></div><div class="thumbnail-bar"><div class="thumb-rail" id="thumb-rail" aria-label="Tutto il menù"></div></div><p class="sr-only" id="player-announcement" role="status"></p></dialog>
-  <dialog id="cart-dialog" class="sheet" aria-labelledby="cart-title"></dialog>
-  <dialog id="edit-dialog" class="sheet" aria-labelledby="edit-title"></dialog>
-  <dialog id="info-dialog" class="sheet" aria-labelledby="modal-title"></dialog>
-  <dialog id="booking-dialog" class="sheet booking-dialog" aria-labelledby="booking-title"></dialog><dialog id="privacy-dialog" class="sheet privacy-dialog" aria-labelledby="privacy-title"></dialog><aside id="cookie-banner" class="cookie-banner" aria-label="Privacy e cookie" hidden></aside><p class="toast" id="toast" role="status" aria-live="polite"></p>
-  <noscript><p class="shell">Per esplorare il menù interattivo attiva JavaScript nel browser. Contatti: info@mementostudio.it.</p></noscript>
-  <script type="module" src="app.js"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="build" content="Memento Food V7" />
+    <title>Memento Food — Burgers · Beer · Good times</title>
+    <meta
+      name="description"
+      content="Memento Food. Panini alla griglia, birre e cocktail. Scopri gli ingredienti, sfoglia il menù fotografico e componi la tua selezione."
+    />
+    <style>
+      html {
+        background: #000;
+        scrollbar-width: none;
+      }
+      html::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+      }
+      body {
+        margin: 0;
+      }
+      #scroll-cue {
+        position: fixed;
+        inset: 0 0 0 auto;
+        width: 12px;
+        z-index: 90;
+      }
+    </style>
+    <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/brand/memento.svg" as="image" fetchpriority="high" />
+    <link rel="preload" href="assets/fonts/kaushan-script.woff" as="font" type="font/woff" crossorigin />
+    <link rel="preload" href="assets/fonts/editorial-regular.woff" as="font" type="font/woff" crossorigin />
+    <link rel="preload" href="assets/fonts/font-4.woff" as="font" type="font/woff" crossorigin />
+    <link rel="stylesheet" href="assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="fx/scene.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div id="scroll-cue" aria-hidden="true"><i></i></div>
+    <div id="section-fade" aria-hidden="true"></div>
+    <a class="skip-link" href="#panini" data-copy="skip">Vai al menù</a>
+    <svg class="svg-defs" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="i-left" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7" /></symbol>
+        <symbol id="i-right" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7" /></symbol>
+        <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7" /></symbol>
+        <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+        <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+        <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8Zm4 0V6a3 3 0 0 1 6 0v2" /></symbol>
+        <symbol id="i-burger" viewBox="0 0 24 24">
+          <path d="M4 9a8 6 0 0 1 16 0H4ZM3 13h18M4 17h16a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z" />
+        </symbol>
+        <symbol id="i-plate" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="6" />
+          <path d="M3 3v6m-2-6v4a2 2 0 0 0 4 0V3M3 9v12M21 3v18" />
+        </symbol>
+        <symbol id="i-bites" viewBox="0 0 24 24"><path d="m5 10 2 11h10l2-11H5ZM8 10 7 3m5 7V2m4 8 1-7" /></symbol>
+        <symbol id="i-cake" viewBox="0 0 24 24">
+          <path d="m4 12 12-7 4 7v8H4v-8Zm0 0h16M4 16h16" />
+          <circle cx="16" cy="3" r="1" />
+        </symbol>
+        <symbol id="i-beer" viewBox="0 0 24 24">
+          <path d="M5 7h12v14H5V7Zm12 2h3v8h-3M9 11v6m4-6v6M5 7V4h12v3" />
+        </symbol>
+        <symbol id="i-wine" viewBox="0 0 24 24">
+          <path d="M7 3h10l1 6a6 6 0 0 1-12 0l1-6Zm5 12v6m-4 0h8M6 8h12" />
+        </symbol>
+        <symbol id="i-cocktail" viewBox="0 0 24 24"><path d="m3 5 9 9 9-9H3Zm9 9v7m-4 0h8M14 5l4-3h3" /></symbol>
+        <symbol id="i-digestif" viewBox="0 0 24 24"><path d="m6 5 2 15h8l2-15H6ZM7 10h10" /></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v6m0-10h.01" />
+        </symbol>
+        <symbol id="i-venue" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7" /></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24">
+          <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+        </symbol>
+        <symbol id="i-outward" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" /></symbol>
+        <symbol id="i-pen" viewBox="0 0 24 24">
+          <path d="m15 5 4 4M4 20l5-1L21 7a1.5 1.5 0 0 0 0-2l-2-2a1.5 1.5 0 0 0-2 0L5 15z" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      </defs>
+    </svg>
+    <div id="header-home">
+      <header id="topbar" class="topbar">
+        <div class="topbar-inner shell">
+          <a class="brand" href="#home" aria-label="Memento Food — home">
+            <img src="assets/brand/memento.svg" width="165" height="15" alt="Memento" /><span>food</span>
+          </a>
+          <div class="top-actions">
+            <button class="cart-button icon-button" data-cart aria-label="Carrello" aria-haspopup="dialog">
+              <svg class="icon" aria-hidden="true"><use href="#i-bag" /></svg
+              ><span class="cart-count" hidden>0</span>
+            </button>
+            <div class="language-switch" id="language">
+              <button
+                type="button"
+                id="language-toggle"
+                aria-expanded="false"
+                aria-controls="language-list"
+                aria-label="Lingua"
+              >
+                <span>IT</span><svg class="icon" aria-hidden="true"><use href="#i-down" /></svg>
+              </button>
+              <div id="language-list" hidden>
+                <button type="button" lang="it" data-language="it">
+                  Italiano<svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></button
+                ><button type="button" lang="en" data-language="en">
+                  English<svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></button
+                ><button type="button" lang="de" data-language="de">
+                  Deutsch<svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></button
+                ><button type="button" lang="fr" data-language="fr">
+                  Français<svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></button
+                ><button type="button" lang="es" data-language="es">
+                  Español<svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+    </div>
+    <main id="main">
+      <section class="hero" id="home" aria-labelledby="hero-title">
+        <div id="orb" aria-hidden="true"><canvas></canvas></div>
+        <div id="ether" aria-hidden="true"><canvas></canvas></div>
+        <canvas id="sparks" aria-hidden="true"></canvas>
+        <h1 class="hero-mark" id="hero-title">
+          <img
+            src="assets/brand/memento.svg"
+            width="825"
+            height="75"
+            alt="Memento"
+            fetchpriority="high"
+            draggable="false"
+          />
+          <span>food</span>
+        </h1>
+        <a class="enter hero-enter" href="#panini" aria-label="Vai al menù"
+          ><svg class="icon" aria-hidden="true"><use href="#i-down" /></svg
+        ></a>
+      </section>
+      <div id="catalog"><p class="shell loading" role="status">Il menù sta arrivando…</p></div>
+      <section id="locale" class="venue-section shell" aria-labelledby="venue-title">
+        <h2 id="venue-title" data-copy="venue">Il locale</h2>
+        <div id="wall" class="masonry"></div>
+        <a class="enter" href="#info" aria-label="Orari e contatti"
+          ><svg class="icon" aria-hidden="true"><use href="#i-down" /></svg
+        ></a>
+      </section>
+      <section class="info-section shell" id="info" aria-labelledby="visit-title">
+        <div class="visit">
+          <h2 id="visit-title" data-copy="visit">Ti aspettiamo.</h2>
+          <div class="visit-grid">
+            <div class="visit-block">
+              <h3 data-copy="where">Dove siamo</h3>
+              <a
+                class="visit-link"
+                id="address"
+                href="https://www.google.com/maps/search/?api=1&amp;query=Memento%20Studio%20Piazza%20Trento%2012"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Piazza Trento 12 <svg class="icon" aria-hidden="true"><use href="#i-outward" /></svg>
+              </a>
+              <span class="muted">Memento Studio</span>
+            </div>
+            <div class="visit-block">
+              <h3 data-copy="hours">Orari</h3>
+              <div id="hours"></div>
+            </div>
+            <div class="visit-block">
+              <h3 data-copy="contact">Contatti</h3>
+              <a class="visit-link" id="phone"></a>
+              <a class="visit-link" id="email"></a>
+            </div>
+          </div>
+        </div>
+        <footer>
+          <a class="studio" href="https://mementostudio.it" target="_blank" rel="noopener noreferrer"
+            >© 2026 Memento Studio <span>· Concept</span></a
+          >
+          <div class="privacy-links">
+            <button data-policy="privacy">Privacy</button>
+            <button data-policy="cookies">Cookie policy</button>
+            <button data-cookie-settings data-copy="privacySettings">Preferenze privacy</button>
+          </div>
+          <a href="#home" class="icon-button return-home" aria-label="Torna in alto"
+            ><svg class="icon" aria-hidden="true"><use href="#i-up" /></svg
+          ></a>
+        </footer>
+      </section>
+    </main>
+    <div id="dock-home">
+      <div class="dock-wrap" id="dock"><nav class="dock-islands" aria-label="Menù" id="dock-nav"></nav></div>
+    </div>
+    <dialog class="player" id="player" aria-labelledby="player-title" aria-describedby="gesture-hint">
+      <button class="player-close icon-button" id="player-close" aria-label="Torna al menù" autofocus>
+        <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+      </button>
+      <div class="player-content" id="player-content"></div>
+      <div class="thumbnail-bar"><div class="thumb-rail" id="thumb-rail" aria-label="Menù"></div></div>
+      <p class="sr-only" id="player-announcement" role="status"></p>
+      <p class="sr-only" id="gesture-hint" data-copy="gesture"></p>
+    </dialog>
+    <dialog id="cart-dialog" class="sheet" aria-labelledby="cart-title"></dialog>
+    <dialog id="edit-dialog" class="sheet" aria-labelledby="edit-title"></dialog>
+    <dialog id="info-dialog" class="sheet" aria-labelledby="modal-title"></dialog>
+    <dialog id="privacy-dialog" class="sheet" aria-labelledby="privacy-title"></dialog>
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    <noscript
+      ><p class="shell">
+        Per esplorare il menù interattivo attiva JavaScript nel browser. Scrivici a info@mementostudio.it.
+      </p></noscript
+    >
+  </body>
+</html>

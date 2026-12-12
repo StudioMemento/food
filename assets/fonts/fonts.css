@@ -27,5 +27,24 @@
   src: url(./font-6.woff) format('woff');
 }
 
-
-@font-face{font-family:'Kaushan Script';font-style:normal;font-weight:400;font-display:swap;src:url(./kaushan-script.woff) format('woff')}
+@font-face {
+  font-family: 'Kaushan Script';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./kaushan-script.woff) format('woff');
+}
+@font-face {
+  font-family: 'Cormorant';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./editorial-regular.woff) format('woff');
+}
+@font-face {
+  font-family: 'Cormorant';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./editorial-italic.woff) format('woff');
+}
