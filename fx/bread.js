@@ -139,27 +139,112 @@ export function breadPainter(canvas, name) {
   };
 }
 
-// At rest the two frames rendered from the material are plain WebP images.
-// Only a changing temperature requires GPU work. Links are always single-tap.
-export function mountBakery(motion) {
-  const touch = matchMedia('(hover:none), (pointer:coarse), (max-width:520px)');
-  const controls = new Map();
-  const watch = new IntersectionObserver(
-    (entries) => {
-      for (const { target, intersectionRatio } of entries) {
-        // Start when the symbol is visible above the dock. Separate entry and
-        // exit thresholds avoid toggling as the browser's toolbars resize.
-        if (intersectionRatio >= 0.62) controls.get(target).inView(true);
-        else if (intersectionRatio < 0.14) controls.get(target).inView(false);
-      }
+// The nine material samples in each atlas come from the same shader above.
+// Premultiplied weights keep holes and thin crust edges transparent throughout.
+function oven(root) {
+  const img = new Image();
+  const surface = document.createElement('canvas');
+  surface.className = 'oven';
+  const ctx = surface.getContext('2d');
+  root.appendChild(surface);
+  let requested = false, size = 0, last = -1;
+  return {
+    prepare(schedule) {
+      if (requested || !ctx) return;
+      requested = true;
+      img.onload = () => {
+        size = img.naturalWidth / 3;
+        surface.width = surface.height = size;
+        schedule();
+      };
+      img.src = root.dataset.oven;
     },
-    { threshold: [0.14, 0.62] }
-  );
-  for (const link of document.querySelectorAll('.social-tile')) {
+    paint(heat) {
+      if (!size) {
+        // Keep the links usable while loading, including on a failed request.
+        root.style.setProperty('--pending',heat);
+        return;
+      }
+      if (last !== heat) {
+        const sample = heat * 8, low = Math.floor(sample), mix = sample - low;
+        ctx.clearRect(0,0,size,size);
+        const layer = (i,weight) => {
+          ctx.globalAlpha = weight;
+          ctx.drawImage(img,(i%3)*size,Math.floor(i/3)*size,size,size,0,0,size,size);
+        };
+        ctx.globalCompositeOperation = 'source-over';
+        layer(low,1-mix);
+        if (mix > 0) {
+          ctx.globalCompositeOperation = 'lighter';
+          layer(low+1,mix);
+        }
+        ctx.globalAlpha = 1;
+        last = heat;
+      }
+      root.classList.add('sampled');
+    }
+  };
+}
+
+// A single position drives both marks. The center is hot, the entry and
+// exit are cool. There is deliberately no history, timer or scroll snapping.
+function ovenHeat(y) {
+  const smooth = (a,b) => {
+    const x = Math.max(0,Math.min(1,(y-a)/(b-a)));
+    return x*x*(3-2*x);
+  };
+  return smooth(.105,.43)*(1-smooth(.57,.895));
+}
+
+export function mountBakery(motion) {
+  const touch = matchMedia('(hover:none),(pointer:coarse),(max-width:760px),(max-width:1023px) and (max-height:600px)');
+  const social = document.getElementById('social');
+  const grid = social.querySelector('.social-grid');
+  const marks = [...grid.querySelectorAll('.bread')];
+  const header = document.getElementById('topbar'), dock = document.getElementById('dock');
+  const ovens = marks.map(oven);
+  let nearby = false, pending = 0;
+  function paint() {
+    pending = 0;
+    if (!touch.matches || !nearby || document.hidden) return;
+    const viewport = window.visualViewport;
+    const top = header.offsetHeight + (viewport?.offsetTop || 0);
+    const exposed = Math.max(1,(viewport?.height || innerHeight) - header.offsetHeight - dock.offsetHeight);
+    const box = marks[0].getBoundingClientRect();
+    const heat = ovenHeat((box.top + box.height/2 - top) / exposed);
+    grid.style.setProperty('--bake',String(heat));
+    for (const mark of ovens) mark.paint(heat);
+  }
+  function schedule() {
+    if (touch.matches && nearby && !pending) pending = requestAnimationFrame(paint);
+  }
+  function syncMode() {
+    social.toggleAttribute('data-scrub',touch.matches);
+    if (!touch.matches || !nearby) return;
+    for (const mark of ovens) mark.prepare(schedule);
+    schedule();
+  }
+  const watch = new IntersectionObserver(([entry]) => {
+    nearby = entry.isIntersecting;
+    syncMode();
+  }, {rootMargin:'760px 0px'});
+  watch.observe(grid);
+  const sizes = new ResizeObserver(schedule);
+  for (const node of [grid, document.body, header, dock]) sizes.observe(node);
+  for (const view of [window,window.visualViewport]) {
+    view?.addEventListener('scroll',schedule,{passive:true});
+    view?.addEventListener('resize',schedule,{passive:true});
+  }
+  document.addEventListener('visibilitychange',schedule);
+  window.addEventListener('pageshow',schedule);
+  touch.addEventListener('change',syncMode);
+  syncMode();
+
+  // Desktop hover and keyboard retain the continuous procedural renderer.
+  for (const link of grid.querySelectorAll('.social-tile')) {
     const root = link.querySelector('.bread'),
-      surface = root.querySelector('canvas');
-    let exposed = false,
-      hover = false,
+      surface = root.querySelector('canvas:not(.oven)');
+    let hover = false,
       key = false,
       goal = 0,
       temperature = 0,
@@ -181,7 +266,15 @@ export function mountBakery(motion) {
       raf = requestAnimationFrame(frame);
     }
     function sync() {
-      const next = Number(hover || key || (touch.matches && exposed));
+      if (touch.matches) {
+        cancelAnimationFrame(raf);
+        link.classList.remove('baking');
+        root.classList.remove('live');
+        goal = temperature = 0;
+        hover = key = false;
+        return;
+      }
+      const next = Number(hover || key);
       if (next === goal && !motion.matches) return;
       goal = next;
       cancelAnimationFrame(raf);
@@ -237,12 +330,5 @@ export function mountBakery(motion) {
     });
     touch.addEventListener('change', sync);
     motion.addEventListener('change', sync);
-    controls.set(link, {
-      inView(v) {
-        exposed = v;
-        sync();
-      },
-    });
-    watch.observe(link);
   }
 }

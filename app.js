@@ -224,7 +224,7 @@ function renderDock() {
   const root = $('#dock-nav');
   if (dockLanguage !== lang) {
     dockLanguage = lang;
-    const entries = [...categories.map(c => [c.id, c[lang]]), ['locale', t('venue')]];
+    const entries = categories.map(c => [c.id, c[lang]]);
     root.innerHTML = '<div class="mf-pictos">' + entries.map(([id,text], index) =>
       `<button class="mf-target mf-symbol" type="button" aria-label="${esc(text)}" data-category="${id}">
         ${Ink.icon(index)}<span class="mf-name">${esc(text)}</span>${Ink.mark()}
@@ -1043,7 +1043,7 @@ document.addEventListener('click', async (e) => {
   const category = e.target.closest('[data-category]');
   if (category) {
     currentCategory = category.dataset.category;
-    if (active && currentCategory !== 'locale') openPlayer(byCategory[currentCategory][0].id);
+    if (active) openPlayer(byCategory[currentCategory][0].id);
     else goSection(currentCategory);
     renderDock();
     return;

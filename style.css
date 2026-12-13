@@ -1,4 +1,4 @@
-/* Memento Food · 15 */
+/* Memento Food · 16 */
 :root {
   color-scheme: dark;
   --ivory: #fff6e6;
@@ -96,14 +96,28 @@ button:disabled {
   opacity: 0.42;
   cursor: default;
 }
-button:focus,
-a:focus {
-  outline: none;
-}
-:root[data-input='keyboard'] :is(button, a, select, textarea):focus-visible,
+/* Highlight the focused content itself. The keyboard still reaches every control. */
+:focus, :focus-visible { outline: 0 none transparent; outline-offset: 0 }
+* { -webkit-tap-highlight-color: transparent }
+:root[data-input='keyboard'] :is(a,button,summary,[tabindex]):focus-visible,
 .skip-link:focus {
-  outline: 2px solid var(--gold);
-  outline-offset: 3px;
+  text-shadow: 0 0 4px #ffae46, 0 0 14px #ff6d13;
+}
+:root[data-input='keyboard'] :is(a,button,summary):focus-visible:not(.mf-symbol) {
+  text-decoration: underline;
+  text-underline-offset: .21em;
+  text-decoration-color: #ffba68;
+}
+:root[data-input='keyboard'] :focus-visible :is(svg,img,.mf-sign,.icon) {
+  filter: drop-shadow(0 0 3px #ffb149) drop-shadow(0 0 9px #ff580daa);
+}
+:root[data-input='keyboard'] :is(select,textarea,input):focus-visible {
+  caret-color: #ffd18b;
+  background-color: #281709;
+  border-bottom-color: #ffba68;
+}
+:root[data-input='keyboard'] #order-summary:focus-visible {
+  color: #ffdc9c;
 }
 h1,
 h2,
@@ -235,7 +249,6 @@ ol {
 }
 #page-progress:is(.dragging, :focus-visible) { --thickness: 6px }
 #page-progress:is(.dragging, :focus-visible) > i { filter: brightness(1.13) }
-#page-progress:focus-visible { outline: 1px solid #ffc772; outline-offset: -1px }
 @media (hover:hover) and (pointer:fine) {
   #page-progress:hover { --thickness: 5px }
 }
@@ -1291,7 +1304,6 @@ dialog::backdrop {
   line-height: 1.4;
   font-size: 16px;
   resize: vertical;
-  outline-color: var(--gold);
 }
 .editor-list {
   display: grid;
@@ -2369,10 +2381,6 @@ footer {
   letter-spacing: -0.05em;
 }
 
-:root[data-input='keyboard'] #order-summary:focus-visible {
-  outline: 1px solid var(--gold);
-  outline-offset: 3px;
-}
 @media (max-width: 599px) {
   #order-summary li {
     gap: 8px;

@@ -36,8 +36,8 @@ void main() {
   float t=time*(1.+.105*side);
   p+=vec2(2.16+side*24.57,6.31+side*37.21-t*.246);
 
-  // The slow cross-draught opens black gaps. Smaller curls fold into it
-  // as they rise, carrying the amber tint at a slightly different speed.
+  // The broad draught carries a persistent veil. Small curls and warmer
+  // folds drift at different speeds, with no gaps in the underlying haze.
   vec2 a=vec2(octave(.97*p+vec2(.082*t,2.1)),
               octave(1.14*p+vec2(8.7,-.064*t)))-.5;
   vec2 q=1.55*p+vec2(a.y,-a.x)*1.58;
@@ -49,17 +49,18 @@ void main() {
   float body=octave(w*1.07+vec2(11.9,-.05*t));
   float draft=octave(p*.57+vec2(2.2,-.073*t));
   float billow=body+.47*eddy+.17*curl;
-  float cloud=smoothstep(.285,.82,billow);
-  float fold=1.-smoothstep(.0,.084,abs(billow-.576));
+  float cloud=smoothstep(.21,.81,billow);
+  float fold=1.-smoothstep(.0,.09,abs(billow-.576));
   float lit=smoothstep(.24,.79,.53+.84*b.x-.75*a.x+.5*eddy);
   float pocket=smoothstep(.28,.675,draft+.47*a.y+.18*b.y);
-  float reach=.72+clamp(1.1*a.y+.66*b.x+.43*eddy,-.35,.4);
-  float feather=(1.-smoothstep(.0,reach+.18,x))*(1.-smoothstep(.73,1.,x));
-  float topBottom=smoothstep(.015,.16,y)*(1.-smoothstep(.845,.99,y));
-  float visibility=feather*topBottom*(.153+.847*pocket);
-  vec3 soot=vec3(.133,.083,.061)*cloud;
-  vec3 ember=vec3(.323,.105,.021)*lit*(.49*cloud+.51*fold)*(.85+.69*curl);
-  vec3 col=(soot+ember)*visibility*1.14;
+  float reach=.83+clamp(.65*a.y+.48*b.x+.30*eddy,-.22,.21);
+  float feather=(1.-smoothstep(.035,reach+.11,x))*(1.-smoothstep(.73,1.,x));
+  float topBottom=.57+.43*smoothstep(.0,.17,y)*(1.-smoothstep(.82,1.,y));
+  float visibility=feather*topBottom*(.67+.33*pocket);
+  float veil=.42+.54*cloud+.22*draft;
+  vec3 soot=vec3(.135,.076,.05)*veil;
+  vec3 ember=vec3(.28,.094,.021)*(.18+.82*lit)*(.52*cloud+.48*fold)*(.86+.6*curl);
+  vec3 col=(soot+ember)*visibility*1.1;
   // Lighten compositing compares real channel values even over a photograph.
   float d=(hash(gl_FragCoord.xy)-.5)/255.;
   outColor=vec4(max(vec3(0.),col+d*smoothstep(.0,.013,col.r)),1.);
@@ -94,7 +95,7 @@ function softHaze(host) {
   let bank,unit,stepX,stepY,margin;
   return {
     resize(w,h,edge) {
-      const ratio=Math.min(.53,530/h,Math.sqrt(24500/(2*w*h*edge)));
+      const ratio=Math.min(.53,530/h,Math.sqrt(17000/(2*w*h*edge)));
       page.width=Math.round(w*ratio);
       page.height=Math.round(h*ratio);
       margin=w*edge;
@@ -109,7 +110,7 @@ function softHaze(host) {
         const t=clock*(1+side*.105);
         for(let i=0;i<m;i++) {
           const y=1-(i+.5)/m;
-          const fade=ease(.015,.16,y)*(1-ease(.845,.99,y));
+          const fade=.57+.43*ease(0,.17,y)*(1-ease(.82,1,y));
           const v=y*m*stepY/unit+6.31+side*37.21-t*.246;
           for(let j=0;j<n;j++) {
             const x=(j+.5)*stepX/margin;
@@ -122,18 +123,20 @@ function softHaze(host) {
             const eddy=octave(wx*3.18+.14*t,wy*3.18-.04*t)-.5;
             const curl=octave(wx*6.7+2.5*eddy,wy*6.7+1.41*eddy-.13*t)-.5;
             const billow=octave(1.07*wx+11.9,1.07*wy-.05*t)+.47*eddy+.17*curl;
-            const cloud=ease(.285,.82,billow);
-            const fold=1-ease(0,.084,Math.abs(billow-.576));
+            const draft=octave(.57*u+2.2,.57*v-.073*t);
+            const cloud=ease(.21,.81,billow);
+            const fold=1-ease(0,.09,Math.abs(billow-.576));
             const lit=ease(.24,.79,.53+.84*bx-.75*ax+.5*eddy);
-            const pocket=ease(.28,.675,octave(.57*u+2.2,.57*v-.073*t)+.47*ay+.18*by);
-            const reach=.72+Math.max(-.35,Math.min(.4,1.1*ay+.66*bx+.43*eddy));
-            const fadeX=(1-ease(0,reach+.18,x))*(1-ease(.73,1,x));
-            const gain=255*1.14*fadeX*fade*(.153+.847*pocket);
-            const light=lit*(.49*cloud+.51*fold)*(.85+.69*curl);
+            const pocket=ease(.28,.675,draft+.47*ay+.18*by);
+            const reach=.83+Math.max(-.22,Math.min(.21,.65*ay+.48*bx+.30*eddy));
+            const fadeX=(1-ease(.035,reach+.11,x))*(1-ease(.73,1,x));
+            const gain=255*1.1*fadeX*fade*(.67+.33*pocket);
+            const light=(.18+.82*lit)*(.52*cloud+.48*fold)*(.86+.6*curl);
+            const veil=.42+.54*cloud+.22*draft;
             const k=(i*n+(side ? n-j-1 : j))*4;
-            data[k]=gain*(.133*cloud+.323*light);
-            data[k+1]=gain*(.083*cloud+.105*light);
-            data[k+2]=gain*(.061*cloud+.021*light);
+            data[k]=gain*(.135*veil+.28*light);
+            data[k+1]=gain*(.076*veil+.094*light);
+            data[k+2]=gain*(.05*veil+.021*light);
             data[k+3]=255;
           }
         }
@@ -151,7 +154,7 @@ function liveHaze(canvas,gpu) {
   return {
     resize(width,height,extent) {
       w=width; h=height; edge=extent;
-      const scale=Math.min(devicePixelRatio,1.55,Math.sqrt(880000/(w*h)));
+      const scale=Math.min(devicePixelRatio,1.15,Math.sqrt(485000/(w*h)));
       const rw=Math.round(w*scale),rh=Math.round(h*scale);
       if (canvas.width!==rw) canvas.width=rw;
       if (canvas.height!==rh) canvas.height=rh;
@@ -189,25 +192,31 @@ export function mountHaze(host,reduce,software=false) {
   canvas.hidden=soft;
   host.classList.remove('still');
   host.classList.add('lit');
-  let raf=0,last=0,clock=1.55;
+  // Resize and draw in the same frame. Safari can resize its visual viewport
+  // throughout a gesture. Restarting the animation then would freeze the flow.
+  let raf=0,last=0,clock=1.55,dirty=true;
   function frame(now) {
     raf=0;
     if (document.hidden) return;
     if (!reduce) raf=requestAnimationFrame(frame);
-    if (last && now-last < (soft ? 54 : 32)) return;
+    if (dirty) {
+      const w=host.clientWidth,h=host.clientHeight;
+      if (!w || !h) return;
+      const edge=probe.getBoundingClientRect().width/w;
+      if (!edge) return;
+      renderer.resize(w,h,edge);
+      dirty=false;
+    } else if (last && now-last < (soft ? 31 : 15)) return;
     if (last) clock+=Math.min(.1,(now-last)*.001);
     last=now;
     renderer.draw(clock);
   }
   function resize() {
-    cancelAnimationFrame(raf);
-    const w=host.clientWidth,h=host.clientHeight;
-    if (document.hidden || !w || !h) return;
-    const edge=probe.getBoundingClientRect().width/w;
-    if (!edge) return;
-    renderer.resize(w,h,edge);
-    last=0;
-    raf=requestAnimationFrame(frame);
+    dirty=true;
+    if (document.hidden) {
+      cancelAnimationFrame(raf);
+      raf=last=0;
+    } else if (!raf) raf=requestAnimationFrame(frame);
   }
   const observer=new ResizeObserver(resize);
   observer.observe(host);
