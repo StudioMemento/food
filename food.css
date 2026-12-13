@@ -1,4 +1,4 @@
-/* Memento Food · V13 */
+/* Memento Food · V14 */
 .mf-ink{display:block;flex:none;overflow:visible;pointer-events:none;stroke:none;fill:currentColor}
 .mf-nav,.mf-sign{--ink:#fff5e3;--goldink:#ffd18b;--hand:'Kaushan Script',cursive;--curve:cubic-bezier(.21,.72,.24,1)}
 .mf-nav{position:relative;display:grid;align-items:center;justify-items:center;container-type:inline-size;width:100%;isolation:isolate;pointer-events:none;color:var(--ink);-webkit-user-select:none;user-select:none;line-height:1.2}
@@ -123,8 +123,8 @@
    text-shadow:0 0 .065em #ffd48cb8,0 0 .18em #ff8e1aba,0 0 .47em #fa530084,0 0 .9em #ee400036;
    filter:brightness(1.11)
  }
- .card-photo{transition:transform .65s var(--ease),filter .65s}
- .product-card:hover .card-photo{transform:scale(1.032);filter:brightness(1.065) saturate(1.08)}
+ .card-photo{transition:transform .65s var(--ease)}
+ .product-card:hover .card-photo{transform:scale(1.032)}
  .enter:hover .mf-sign svg{transform:translateY(4px) scale(1.06)}
  #dock .mf-target:hover .ink-item{color:#fff3cb;filter:drop-shadow(0 0 4px #ff940dbf) drop-shadow(0 0 11px #ff5b1380);transform:translateY(-3px) skewX(-5deg) rotate(-5deg) scale(1.15)}
  .enter:hover .mf-sign,.add-button:hover,.cart-button:hover,.stage-arrow:hover{
@@ -209,20 +209,34 @@
 .quantity{border:0;font-size:19px}
 .sheet .cart-row-main h3{line-height:1.28}
 .thumb-center .flip{stroke:none;fill:currentColor;filter:drop-shadow(0 0 4px #ff8e2955)}
-/* V9 uses the side margins for its two fixed light sources. Limit those
-   measurements to the effect itself so the mobile menu stays at 10/80/10. */
-#hearth { --page-pad: max(clamp(40px,7.5vw,114px),calc((100vw - 1440px) / 2)) }
+/* Keep the edge fire and the cursor on separate layers. Lighten selects
+   the brighter channel instead of adding light on top of existing highlights. */
+#heat-trail {
+  position:fixed; inset:0; z-index:4; pointer-events:none; overflow:hidden;
+  mix-blend-mode:lighten; opacity:.84; transition:opacity .16s ease;
+}
+#heat-trail canvas { width:100%; height:100%; display:block }
+body:has(.card-open:hover, .category-intro:hover, #wall:hover, .finish:hover, .social-tile:hover) > #heat-trail,
+#player #heat-trail { opacity:.55 }
+.card-details { position:relative; z-index:6 }
+#hearth { --mobile-fire:0; --page-pad:max(clamp(40px,7.5vw,114px),calc((100vw - 1440px) / 2)) }
 @media(max-width:1023px) {
-  #hearth { --page-pad: clamp(32px,6vw,68px) }
+  #hearth { --page-pad:clamp(32px,6vw,68px) }
 }
-@media(max-width:599px) {
-  #hearth { --page-pad: clamp(20px,5.6vw,29px) }
+/* 10vw gutter + 2.25vw of low-intensity falloff. The grid stays at 80vw. */
+@media(max-width:760px),(max-width:1023px) and (max-height:600px) {
+  #hearth { --mobile-fire:1; --page-pad:12.25vw; mix-blend-mode:lighten }
+  #hearth.still::before, #hearth.still::after {
+    background-size:245% 100%;
+    --feather:linear-gradient(90deg,black 0%,#000f 32%,#000a 58%,#0004 79%,#0001 92%,transparent);
+    -webkit-mask-image:var(--feather); mask-image:var(--feather)
+  }
 }
-@media(max-width:359px) {
-  #hearth { --page-pad: 16px }
+@media(orientation:landscape) and (max-height:600px) and (max-width:1023px) {
+  #player #hearth { --page-pad:calc(1.225 * max(4vw,env(safe-area-inset-left),env(safe-area-inset-right))) }
 }
-@media(orientation:landscape) and (max-height:600px) {
-  #hearth { --page-pad: max(4vw,env(safe-area-inset-left),env(safe-area-inset-right)) }
+@media(orientation:landscape) and (max-height:600px) and (min-width:1024px) {
+  #hearth { --page-pad:max(4vw,env(safe-area-inset-left),env(safe-area-inset-right)) }
 }
 .hero-mark .hero-link { display:block; pointer-events:auto; transition:filter .35s }
 .category-copy .copy-inner { display:block }
@@ -430,7 +444,6 @@
 #plume :is(video,.vapour) { opacity:0; transition:opacity .7s ease }
 #plume[data-render=live] .vapour, #plume[data-render=loop] video { opacity:1 }
 #plume[data-render] .plume-still { visibility:hidden; transition:visibility 0s .75s }
-#hearth .cursor-heat { position:absolute; inset:0; pointer-events:none }
 .copy-inner .jump { display:block }
 .hero-enter { z-index:2 }
 @media(orientation:landscape) and (max-height:600px){

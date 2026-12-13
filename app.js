@@ -338,7 +338,7 @@ function openPlayer(id, push = true) {
     returnFocus = document.activeElement;
     returnScroll = scrollY;
     returnHash = location.hash;
-    player.append($('#hearth'), header, dock);
+    player.append($('#hearth'), $('#heat-trail'), header, dock);
     player.showModal();
   }
   active = item;
@@ -403,7 +403,7 @@ function closePlayer(back = true) {
   revealStamp++;
   closeLanguages();
   player.close();
-  document.body.prepend($('#hearth'));
+  document.body.prepend($('#hearth'), $('#heat-trail'));
   $('#header-home').append(header);
   $('#dock-home').append(dock);
   syncTitle();

@@ -1,5 +1,6 @@
 import { mountPlume } from './plume.js';
-import { mountTouchSparks, mountCursorFallback } from './gestures.js';
+import { mountTouchSparks } from './gestures.js';
+import { mountTrail } from './trail.js';
 import { mountEdges } from './gradual.js';
 import { mountHearth } from './hearth.js';
 import { mountBakery } from './bread.js';
@@ -46,4 +47,4 @@ mountTouchSparks(motion);
 attach('hearth', (el) => mountHearth(el, motion.matches, fine.matches));
 mountBakery(motion);
 mountPlume(motion);
-mountCursorFallback(motion,fine);
+mountTrail(motion,fine);
