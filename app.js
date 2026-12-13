@@ -2,10 +2,10 @@ import { Ink } from './ink.js';
 import { ui, localizeCatalog, locales, allergenWords } from './i18n.js';
 import { initCatalogPreview } from './catalog-preview.js';
 import { weeklyRows } from './hours.js';
-import { mountScrollCue } from './scroll.js';
+import { mountPageProgress } from './scroll.js';
 import { initPrivacy } from './privacy.js';
 import { venue } from './venue.js';
-const refreshCue = mountScrollCue();
+const refreshProgress = mountPageProgress();
 // Keep selection gestures inside editable fields, even in top-layer dialogs.
 const editable = (el) => el instanceof Element && el.closest('input, textarea, [contenteditable=true]');
 document.addEventListener('selectstart', (e) => {
@@ -202,11 +202,10 @@ function renderCatalog() {
   <div class="category-intro">
     <img class="category-image" src="assets/categories/${c.id}.webp" alt="" loading="lazy" width="1536" height="1024">
     <div class="category-copy shell">
-      <div class="copy-inner">
+      <a class="copy-inner" href="#grid-${c.id}" aria-label="${esc(t('see') + ' · ' + c[lang])}">
         <h2 id="category-${c.id}" class="${c[lang].length > 9 ? 'long' : ''}">${esc(c[lang])}</h2>
         <p>${categoryLines(c)}</p>
-        <a class="category-enter enter" href="#grid-${c.id}" aria-label="${esc(t('see') + ' · ' + c[lang])}">${icon('down')}</a>
-      </div>
+      </a>
     </div>
   </div>
   <div class="product-grid shell" id="grid-${c.id}">${byCategory[c.id].map(renderCard).join('')}</div>
@@ -214,7 +213,7 @@ function renderCatalog() {
     )
     .join('');
   catalogPreview.refresh();
-  refreshCue();
+  refreshProgress();
 }
 let dockLanguage;
 let labelTimer;
@@ -234,11 +233,6 @@ function renderDock() {
     else el.removeAttribute('aria-current');
   }
   refreshBadge();
-}
-function renderSigns() {
-  const text = Ink.cue(lang);
-  $$('.enter').forEach(el => {el.innerHTML = text;});
-  $('#scroll-cue i').innerHTML = text;
 }
 const nav = $('#dock-nav');
 nav.addEventListener('keydown', e => {
@@ -963,12 +957,15 @@ function translate() {
   $('#player-close').setAttribute('aria-label', t('back'));
   $('#dock-nav').setAttribute('aria-label', t('menu'));
   rail.setAttribute('aria-label', t('menu'));
-  $('.hero-enter').setAttribute('aria-label', t('skip'));
-  $('#locale .enter').setAttribute('aria-label', t('follow'));
+  $('.hero-link').setAttribute('aria-label', 'Memento Food · ' + t('skip'));
+  $('#venue-title a').setAttribute('aria-label', t('venue') + ' · ' + t('follow'));
+  $('#page-progress').setAttribute('aria-label', {
+    it: 'Posizione nella pagina', en: 'Page position', fr: 'Position dans la page',
+    de: 'Position auf der Seite', es: 'Posición en la página'
+  }[lang]);
   $('.return-home').setAttribute('aria-label', 'Memento Food · ' + t('toTop'));
   $('#address').setAttribute('aria-label', 'Piazza Trento 12 · 33085 Maniago - Pordenone');
   renderCatalog();
-  renderSigns();
   renderDock();
   refreshBadge();
   updateHours();

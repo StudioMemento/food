@@ -1,6 +1,6 @@
-/* Memento Food · Tratto + Scorri */
+/* Memento Food · V12 */
 .mf-ink{display:block;flex:none;overflow:visible;pointer-events:none;stroke:none;fill:currentColor}
-.mf-nav,.mf-sign{--ink:#fff5e3;--goldink:#ffd18b;--hand:'Kaushan Script',cursive;--curve:cubic-bezier(.21,.72,.24,1)}
+.mf-nav{--ink:#fff5e3;--goldink:#ffd18b;--hand:'Kaushan Script',cursive;--curve:cubic-bezier(.21,.72,.24,1)}
 .mf-nav{position:relative;display:grid;align-items:center;justify-items:center;container-type:inline-size;width:100%;isolation:isolate;pointer-events:none;color:var(--ink);-webkit-user-select:none;user-select:none;line-height:1.2}
 .mf-nav .mf-pictos{pointer-events:auto}
 .mf-nav button{appearance:none;display:flex;position:relative;align-items:center;justify-content:center;min-width:0;box-shadow:none;padding:0;border:none;border-radius:0;background:transparent;color:inherit;cursor:pointer;transition:opacity .32s,color .34s;outline-offset:3px}
@@ -18,11 +18,6 @@
 .mf-symbol:last-child .mf-name{right:-7px}
 .mf-target[aria-current] .ink-item,.mf-target:focus-visible .ink-item{color:var(--goldink);filter:drop-shadow(0 0 4px #ff78159c) drop-shadow(0 0 10px #ff641338);transform:translateY(-2px) skewX(-5deg) rotate(-4deg) scale(1.09)}
 .mf-symbol:focus-visible .mf-name,.mf-nav.mf-touch .mf-symbol[aria-current] .mf-name{opacity:1;transform:translateY(0) rotate(-4deg)}
-.mf-sign{display:inline-grid;place-items:center;position:relative;color:#ffd390;filter:drop-shadow(0 0 3px #ff852972) drop-shadow(0 0 10px #ff590d40);animation:mf-invite 3.5s ease-in-out infinite;transform-origin:50% 65%;transition:filter .36s var(--curve);pointer-events:none}
-.mf-sign .mf-ink{width:100%;height:auto;max-width:none;transition:transform .48s var(--curve)}
-.mf-sign.cue-2{font:400 29px/1.26 var(--hand);transform:rotate(-6deg);padding:0 14px 18px 0}
-.mf-sign.cue-2 svg{position:absolute;top:51%;left:-6%;width:112%}
-@keyframes mf-invite{0%,55%,100%{translate:0 0}29%{translate:0 4px}42%{translate:0 2px}}
 @media (hover:hover) and (pointer:fine){
  .mf-symbol:hover .mf-name{opacity:1;transform:translateY(0) rotate(-4deg)}
 }
@@ -61,28 +56,8 @@
 .primary-button{border-radius:0;background:var(--gold);mask:center/100% 100% no-repeat url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgNjIiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTQgMTlMMjEgMTRMMTAgMTRMMzUgMTBMMTYgMTBDNjAgNCAxNzYgMiAyMjkgNEwyMTcgN0wyNDUgN0wyNDAgMTJMMjUzIDEwTDI0NSAxNkwyNTIgMTZMMjM5IDIxTDI0OSAyMUwyNDQgMjhMMjU1IDI3TDI0MCAzMkwyNDUgMzNMMjQyIDM2TDI0OSAzN0wyMzMgNDFMMjQ4IDQxTDIyMyA0NkwyMzYgNDVMMjI0IDQ4TDI0NCA0N0wyMDAgNTNMMjMyIDUwQzE2MiA1OSA1OCA1MSA5IDU5TDI2IDU0TDUgNTVMMTEgNTJMMCA1MUwyMSA0OEw5IDQ4TDE3IDQ0TDQgNDVMOCA0MUwwIDM5TDkgMzRMMyAzMkwxNCAyOEwxIDI5TDIxIDI0TDcgMjNMMTQgMjBaTTE1IDYwUTc3IDUzIDEzMCA1NlE2OSA1NyAxNSA2MFpNMjUgN1ExMjEgLTEgMTc3IDJROTAgMiAyNSA3WiIvPjwvc3ZnPg==')}
 .secondary-button{border-radius:0;border:0}
 .sheet-heading h2{font-family:var(--script);font-weight:400;letter-spacing:-.026em}
-.hero{--hero-span:min(94svh,106vw,1120px);--center-y:47.7%}
+.hero{--hero-span:min(94svh,106vw,1120px);--center-y:50%}
 .hero-mark{width:min(33.5svh,32vw,435px);z-index:1}
-.hero:before{background:radial-gradient(ellipse 29% 42% at 50% 48%,#60300e36,#501d051a 50%,transparent 85%)}
-.enter{position:relative;display:grid;place-items:center;min-height:54px;min-width:64px;width:max-content}
-.hero-enter{position:absolute;top:auto;bottom:calc(7svh + env(safe-area-inset-bottom));left:50%;height:clamp(72px,10svh,105px);width:125px;transform:translateX(-50%)}
-.hero-enter .mf-sign.cue-2{font-size:clamp(31px,4.2svh,46px)}
-.enter:before{display:none}
-.category-enter{margin:clamp(17px,2.8svh,36px) 0 0 -.36em;width:max-content}
-.category-enter .cue-2{font-size:25px;margin-left:10px}
-#locale .enter{margin:36px auto 0;height:82px}
-#scroll-cue{width:31px;opacity:.69}
-#scroll-cue i::before{display:none}
-#scroll-cue .mf-sign{animation:none}
-#scroll-cue .mf-sign svg{width:100%;max-width:none;position:static;height:auto}
-#scroll-cue .cue-2 span{display:none}
-#scroll-cue .mf-sign.cue-2{padding:0;width:29px;left:-9px;translate:0 1px}
-#scroll-cue:before,#scroll-cue:after{clip-path:polygon(0 0,100% 12%,85% 98%,0 100%)}
-#scroll-cue:after{background:linear-gradient(transparent,#ffc67a)}
-#scroll-cue:hover .mf-sign{scale:1.13}
-#scroll-cue .cue-stops span{rotate:-28deg}
-#scroll-cue{touch-action:pan-y}
-@media(any-pointer:fine){#scroll-cue{touch-action:none}}
 @keyframes warm-title{
   0%,100%{background-position:0 36%}
   52%{background-position:92% 70%}
@@ -139,10 +114,9 @@
  .card-photo{transition:transform .65s var(--ease),filter .65s}
  .product-card:hover .card-photo{transform:scale(1.032);filter:brightness(1.065) saturate(1.08)}
  #dock .mf-target:hover .ink-item{color:#fff3cb;filter:drop-shadow(0 0 4px #ff940dbf) drop-shadow(0 0 11px #ff5b1380);transform:translateY(-3px) skewX(-5deg) rotate(-5deg) scale(1.15)}
- .enter:hover .mf-sign,.add-button:hover,.cart-button:hover,.stage-arrow:hover{
+ .add-button:hover,.cart-button:hover,.stage-arrow:hover{
    filter:drop-shadow(0 0 4px #ff9f3bc4) drop-shadow(0 0 13px #ff641b87)
  }
- .enter:hover .mf-sign svg{transform:translateY(4px) scale(1.06)}
 }
 .card-photo img,.stage-images img{transition-duration:.56s}
 .category-copy .long{font-size:min(14.55cqi,12svh)}
@@ -167,12 +141,9 @@
  .topbar .brand{width:clamp(116px,39vw,174px)}
  #language-toggle{font-size:16px;gap:4px}
  .top-actions{gap:2px}
- .hero-enter{bottom:calc(6svh + env(safe-area-inset-bottom))}
  .category-copy h2{font-size:min(27.5cqi,11.8svh)}
  .category-copy .long{font-size:min(14.55cqi,9svh)}
  .category-copy p{font-size:clamp(15px,min(5.42cqi,3svh),23px);line-height:1.45;margin-top:1.7svh}
- .category-enter{margin-top:1.1svh;margin-left:-.6em}
-.category-enter .cue-2{font-size:21px}
  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw;row-gap:clamp(22px,6.6vw,41px);scroll-margin-top:calc(var(--head) + env(safe-area-inset-top));padding-bottom:120px}
  .card-details{margin:clamp(6px,1.9vw,13px) 0 0}
  .card-title{font-size:clamp(21px,5.75vw,39px);line-height:1.28;letter-spacing:-.038em}
@@ -190,8 +161,6 @@
  #social .social-grid{gap:3.6vw}
  #social .social-tile span{font-size:clamp(20px,5.9vw,37px)}
  #social .bread{width:96%;height:auto}
- #scroll-cue{width:17px}
- #scroll-cue i .mf-sign{scale:.68}
 }
 @media (max-width:760px) and (orientation:portrait){
  .category-copy{top:calc(var(--head) + 6svh + env(safe-area-inset-top))}
@@ -199,8 +168,6 @@
 }
 @media(orientation:landscape) and (max-height:600px){
  .hero-mark{width:36svh}
- .hero-enter{bottom:3svh;height:20svh}
- .hero-enter .mf-sign{scale:.8}
  #dock{padding-block:3px 4px}
  #dock .mf-nav{max-width:460px;min-height:38px}
  #dock .mf-pictos{--iw:24px}
@@ -208,8 +175,6 @@
  .category-copy h2{font-size:min(14svh,22cqi)}
  .category-copy .long{font-size:min(14.55cqi,13svh)}
  .category-copy p{font-size:min(4.4svh,5.1cqi)}
- .category-enter{margin-top:2svh}
- .category-enter .mf-sign{scale:.75}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
@@ -223,33 +188,31 @@
 .quantity{border:0;font-size:19px}
 .sheet .cart-row-main h3{line-height:1.28}
 .thumb-center .flip{stroke:none;fill:currentColor;filter:drop-shadow(0 0 4px #ff8e2955)}
-/* Each half of the same shader image scales around its outside edge. */
-#hearth{--extent:1;--edge:clamp(112px,max(var(--page-pad),11.8vw),31vw)}
-#hearth i{width:var(--edge)}
-#hearth:not(.lit) canvas{opacity:0}
-#hearth b{
-  position:absolute;display:block;left:0;top:0;width:50%;height:100%;
-  background:url('assets/brand/fuoco-desktop.webp') no-repeat 0 50% / 200% 100%;
-  transform-origin:left center;transform:scaleX(var(--extent));will-change:transform;
-  animation:embers 6.7s ease-in-out infinite alternate;
+/* V9 uses the side margins for its two fixed light sources. Limit those
+   measurements to the effect itself so the mobile menu stays at 10/80/10. */
+#hearth { --page-pad: max(clamp(40px,7.5vw,114px),calc((100vw - 1440px) / 2)) }
+@media(max-width:1023px) {
+  #hearth { --page-pad: clamp(32px,6vw,68px) }
 }
-#hearth b:last-of-type{left:50%;background-position:100% 50%;transform-origin:right center;animation-delay:-2.7s}
-#hearth.lit b{display:none}
-@keyframes embers{0%{opacity:.83}45%{opacity:.98}65%{opacity:.89}100%{opacity:1}}
-.ember-grain,.wake-echo{display:block;position:fixed;pointer-events:none;z-index:120;mix-blend-mode:screen;will-change:transform,opacity}
-.ember-grain{width:5.2px;height:1.75px;border-radius:90% 45% 80% 60%;background:linear-gradient(90deg,#ff7619,#fff6c1);box-shadow:0 0 2px 1px #ffae47ce,0 0 7px 2px #ff540698;transform-origin:center}
-.wake-echo{width:104px;height:76px;background:radial-gradient(closest-side,#ffc27886 0%,#ff7b2247 29%,#ed33091a 60%,transparent);pointer-events:none}
+@media(max-width:599px) {
+  #hearth { --page-pad: clamp(20px,5.6vw,29px) }
+}
+@media(max-width:359px) {
+  #hearth { --page-pad: 16px }
+}
+@media(orientation:landscape) and (max-height:600px) {
+  #hearth { --page-pad: max(4vw,env(safe-area-inset-left),env(safe-area-inset-right)) }
+}
+.hero-mark .hero-link { display:block; pointer-events:auto; transition:filter .35s }
+.category-copy .copy-inner { display:block }
+@media(hover:hover) and (pointer:fine){
+  .hero-link:hover, .copy-inner:hover h2, #venue-title:has(a:hover) { filter:brightness(1.13) }
+}
 @media(max-width:760px),(max-width:1023px) and (max-height:600px){
- #hearth{--edge:min(20.3svh,44vw)}
- #hearth b{width:100%;height:50%;background:url('assets/brand/fuoco-mobile.webp') no-repeat 50% 0 / 100% 200%;
-   transform-origin:center top;transform:scaleY(var(--extent))}
- #hearth b:last-of-type{left:0;top:50%;background-position:50% 100%;transform-origin:center bottom}
- .player #hearth{opacity:.92}
- #topbar .brand,#language-toggle,.top-actions .cart-button{filter:drop-shadow(0 1px 5px #000b)}
- .hero .hero-enter .mf-sign{filter:drop-shadow(0 2px 3px #160802) drop-shadow(0 0 9px #2c0f04f2);color:#fff3ce}
- .hero .hero-enter{bottom:calc(10svh + env(safe-area-inset-bottom))}
+  #topbar .brand,#language-toggle,.top-actions .cart-button{filter:drop-shadow(0 1px 5px #000b)}
 }
-@media (orientation:landscape) and (max-height:600px){.hero .hero-enter{bottom:3.5svh}}
+.ember-grain{display:block;position:fixed;pointer-events:none;z-index:120;mix-blend-mode:screen;will-change:transform,opacity}
+.ember-grain{width:5.2px;height:1.75px;border-radius:90% 45% 80% 60%;background:linear-gradient(90deg,#ff7619,#fff6c1);box-shadow:0 0 2px 1px #ffae47ce,0 0 7px 2px #ff540698;transform-origin:center}
 /* The entry and the two aligned contact columns. */
 #info {
   min-height:100svh;display:flex;flex-direction:column;justify-content:center;

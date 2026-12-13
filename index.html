@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
-    <meta name="build" content="Memento Food V11" />
+    <meta name="build" content="Memento Food V12" />
     <title>Memento Food — Burgers · Beer · Good times</title>
     <meta
       name="description"
@@ -23,20 +23,9 @@
       body {
         margin: 0;
       }
-      #scroll-cue {
-        position: fixed;
-        right: clamp(4px, 0.85vw, 22px);
-        top: 50%;
-        transform: translateY(-50%);
-        width: 24px;
-        height: clamp(146px, 34svh, 362px);
-        z-index: 90;
-      }
     </style>
      <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="assets/brand/signature.svg" as="image" fetchpriority="high" />
-    <link rel="preload" href="assets/brand/fuoco-desktop.webp" as="image" media="(min-width:761px) and (min-height:601px), (min-width:1024px)" fetchpriority="high" />
-    <link rel="preload" href="assets/brand/fuoco-mobile.webp" as="image" media="(max-width:760px), (max-width:1023px) and (max-height:600px)" fetchpriority="high" />
     <link rel="preload" href="assets/brand/food.svg" as="image" crossorigin />
     <link rel="preload" href="assets/brand/seal.svg" as="image" fetchpriority="high" />
     <link rel="preload" href="assets/fonts/kaushan-script.woff" as="font" type="font/woff" crossorigin />
@@ -52,11 +41,10 @@
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <div id="hearth" aria-hidden="true"><canvas></canvas><i></i><b></b><b></b></div>
-    <div id="scroll-cue" aria-hidden="true">
-      <i></i>
-      <div class="cue-stops"></div>
-    </div>
+    <div id="hearth" aria-hidden="true"><canvas></canvas><i></i></div>
+    <div id="page-progress" role="scrollbar" aria-controls="main" aria-orientation="horizontal"
+         aria-label="Posizione nella pagina" aria-valuemin="0" aria-valuemax="100"
+         aria-valuenow="0" tabindex="0"><i aria-hidden="true"></i></div>
     <div id="section-fade" aria-hidden="true"></div>
     <a class="skip-link" href="#panini" data-copy="skip">Vai al menù</a>
     <svg class="svg-defs" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -131,25 +119,19 @@
     <main id="main">
       <section class="hero" id="home" aria-labelledby="hero-title">
         <h1 class="hero-mark" id="hero-title">
-          <span class="lockup"
-            ><img
-              src="assets/brand/seal.svg"
-              width="636"
-              height="568"
-              alt="Memento Food"
-              fetchpriority="high"
-              draggable="false" /><span class="food-glow" aria-hidden="true"></span
-          ></span>
+          <a class="hero-link" href="#panini" aria-label="Memento Food · Vai al menù">
+            <span class="lockup">
+              <img src="assets/brand/seal.svg" width="636" height="568" alt="Memento Food"
+                   fetchpriority="high" draggable="false" />
+              <span class="food-glow" aria-hidden="true"></span>
+            </span>
+          </a>
         </h1>
-        <a class="enter hero-enter" href="#panini" aria-label="Vai al menù"
-          ></a>
       </section>
       <div id="catalog"><p class="shell loading" role="status">Il menù sta arrivando…</p></div>
       <section id="locale" class="venue-section shell" aria-labelledby="venue-title">
-        <h2 id="venue-title" data-copy="venue">Il locale</h2>
+        <h2 id="venue-title"><a href="#social" data-copy="venue">Il locale</a></h2>
         <div id="wall" class="masonry"></div>
-        <a class="enter" href="#social" aria-label="Social"
-          ></a>
       </section>
       <section id="social" aria-labelledby="social-title" class="social-section shell">
         <h2 class="closing-title" id="social-title" data-copy="follow">Seguici</h2>
