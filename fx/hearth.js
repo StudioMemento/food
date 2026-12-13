@@ -8,7 +8,6 @@ uniform vec2 size;
 uniform float edge;
 uniform float progress;
 uniform float time;
-uniform float mobile;
 const vec3 amber=vec3(.97647,.45098,.08627);
 const vec3 ember=vec3(1.,.30196,.10196);
 
@@ -78,16 +77,7 @@ void main() {
   float dist=min(vUv.x,1.-vUv.x);
   float x=dist/edge;
   vec3 light=vec3(0.);
-  if (x<1.) {
-    // Stretch the luminous part of the bank to reach the mobile margin.
-    // The overlap is a feathered tail, never the white-hot core.
-    float fieldX=mix(x,x*(.255+.145*x),mobile);
-    light=hearth(fieldX,vUv.y,step(.5,vUv.x));
-    if (mobile>.5) {
-      float attenuation=1.-.78*smoothstep(.33,.825,x);
-      light*=attenuation*(1.-smoothstep(.76,1.,x));
-    }
-  }
+  if(x<1.)light=hearth(x,vUv.y,step(.5,vUv.x));
   // Subpixel quantization only in illuminated areas. Black remains exact black.
   float peak=max(light.r,max(light.g,light.b));
   float dither=(hash(gl_FragCoord.xy)-.5)/255.;
@@ -107,8 +97,7 @@ export function mountHearth(host, reduce, fine) {
   const bake = program(field),
     paint = program(compose);
   const fields = [buffer(88, 112), buffer(88, 112)];
-  let mobile=0,
-    raf = 0,
+  let raf = 0,
     stamp = 0,
     clock = 1.55,
     next = -1,
@@ -143,7 +132,6 @@ export function mountHearth(host, reduce, fine) {
     const u = paint();
     sample(u.past, fields[0]);
     sample(u.future, fields[1], 1);
-    gl.uniform1f(u.mobile,mobile);
     gl.uniform1f(u.time, clock);
     gl.uniform1f(u.progress, Math.max(0, 1 - (next - clock) / interval));
     gl.uniform1f(u.edge, edge);
@@ -166,8 +154,7 @@ export function mountHearth(host, reduce, fine) {
     width = host.clientWidth;
     height = host.clientHeight;
     if (!width || !height) return;
-    mobile = Number(getComputedStyle(host).getPropertyValue('--mobile-fire')) || 0;
-    const res = Math.min(devicePixelRatio, mobile ? 1.8 : 1.35, Math.sqrt(1280000 / (width * height)), 1760 / width);
+    const res = Math.min(devicePixelRatio, 1.35, Math.sqrt(1280000 / (width * height)), 1760 / width);
     const w = Math.round(width * res),
       h = Math.round(height * res);
     if (w !== canvas.width || h !== canvas.height) {

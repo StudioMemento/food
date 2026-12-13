@@ -75,7 +75,16 @@ export function mountWall(root, items) {
     });
   };
   placeAll();
-  new ResizeObserver(placeAll).observe(root);
+  // A new column width also changes the height observed by the progress bar.
+  // Commit outside the notification to avoid re-entering layout on rotation.
+  let pending = 0;
+  new ResizeObserver(() => {
+    if (pending || root.clientWidth === width) return;
+    pending = requestAnimationFrame(() => {
+      pending = 0;
+      placeAll();
+    });
+  }).observe(root);
   const reveal = new IntersectionObserver(
     (entries) => {
       for (const entry of entries)
