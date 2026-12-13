@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
-    <meta name="build" content="Memento Food V10" />
+    <meta name="build" content="Memento Food V11" />
     <title>Memento Food — Burgers · Beer · Good times</title>
     <meta
       name="description"
@@ -33,9 +33,10 @@
         z-index: 90;
       }
     </style>
-    <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml" />
+     <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="assets/brand/signature.svg" as="image" fetchpriority="high" />
-    <link rel="preload" href="assets/brand/halo.webp" as="image" fetchpriority="high" />
+    <link rel="preload" href="assets/brand/fuoco-desktop.webp" as="image" media="(min-width:761px) and (min-height:601px), (min-width:1024px)" fetchpriority="high" />
+    <link rel="preload" href="assets/brand/fuoco-mobile.webp" as="image" media="(max-width:760px), (max-width:1023px) and (max-height:600px)" fetchpriority="high" />
     <link rel="preload" href="assets/brand/food.svg" as="image" crossorigin />
     <link rel="preload" href="assets/brand/seal.svg" as="image" fetchpriority="high" />
     <link rel="preload" href="assets/fonts/kaushan-script.woff" as="font" type="font/woff" crossorigin />
@@ -43,11 +44,15 @@
     <link rel="preload" href="assets/fonts/font-4.woff" as="font" type="font/woff" crossorigin />
     <link rel="stylesheet" href="assets/fonts/fonts.css" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="food.css" />
+    <link rel="modulepreload" href="ink.js" />
+    <link rel="preload" href="catalog.json" as="fetch" crossorigin />
+    <link rel="preload" href="config.json" as="fetch" crossorigin />
     <script type="module" src="fx/scene.js"></script>
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <div id="hearth" aria-hidden="true"><canvas></canvas><i></i></div>
+    <div id="hearth" aria-hidden="true"><canvas></canvas><i></i><b></b><b></b></div>
     <div id="scroll-cue" aria-hidden="true">
       <i></i>
       <div class="cue-stops"></div>
@@ -56,51 +61,25 @@
     <a class="skip-link" href="#panini" data-copy="skip">Vai al menù</a>
     <svg class="svg-defs" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <symbol id="i-left" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7" /></symbol>
-        <symbol id="i-right" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7" /></symbol>
-        <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7" /></symbol>
-        <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></symbol>
-        <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
-        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
-        <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
-        <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8Zm4 0V6a3 3 0 0 1 6 0v2" /></symbol>
-        <symbol id="i-burger" viewBox="0 0 24 24">
-          <path d="M4 9a8 6 0 0 1 16 0H4ZM3 13h18M4 17h16a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z" />
+        <symbol id="i-left" viewBox="0 0 48 48"><path d="M42 24Q30 21 12 24Q22 14 28 6L24 7C16 14 10 18 3 26L4 29C12 31 22 39 31 41Q25 34 12 28Q28 25 42 26Z" fill-rule="evenodd" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-right" viewBox="0 0 48 48"><path d="M4 23Q23 20 35 22L20 7L25 8Q36 15 45 24L44 27C35 30 22 40 15 41Q24 32 36 25Q18 24 2 27Z" fill-rule="evenodd" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-down" viewBox="0 0 48 48"><path d="M2 14C10 15 17 21 23 27Q31 19 44 11C42 16 31 26 24 36L21 37Q16 28 2 16Z" fill-rule="evenodd" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-close" viewBox="0 0 48 48" fill="currentColor" stroke="none">
+          <path d="M5 8Q5 5 10 5L9 4L13 5Q17 14 29 26Q36 34 44 38L42 39L45 40C42 42 39 44 34 40Q16 25 5 8Z"/>
+          <path d="M3 42Q3 39 9 32C17 23 25 13 40 4L43 5L41 6L45 6Q43 10 40 11Q21 23 8 41L7 39L6 43Z"/>
+          <path d="M5 34Q13 23 28 12L15 24ZM14 21Q30 39 39 44Q31 42 14 21Z"/>
         </symbol>
-        <symbol id="i-plate" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="6" />
-          <path d="M3 3v6m-2-6v4a2 2 0 0 0 4 0V3M3 9v12M21 3v18" />
-        </symbol>
-        <symbol id="i-bites" viewBox="0 0 24 24">
-          <path d="m5 10 2 11h10l2-11H5ZM8 10 7 3m5 7V2m4 8 1-7" />
-        </symbol>
-        <symbol id="i-cake" viewBox="0 0 24 24">
-          <path d="m4 12 12-7 4 7v8H4v-8Zm0 0h16M4 16h16" />
-          <circle cx="16" cy="3" r="1" />
-        </symbol>
-        <symbol id="i-beer" viewBox="0 0 24 24">
-          <path d="M5 7h12v14H5V7Zm12 2h3v8h-3M9 11v6m4-6v6M5 7V4h12v3" />
-        </symbol>
-        <symbol id="i-wine" viewBox="0 0 24 24">
-          <path d="M7 3h10l1 6a6 6 0 0 1-12 0l1-6Zm5 12v6m-4 0h8M6 8h12" />
-        </symbol>
-        <symbol id="i-cocktail" viewBox="0 0 24 24">
-          <path d="m3 5 9 9 9-9H3Zm9 9v7m-4 0h8M14 5l4-3h3" />
-        </symbol>
-        <symbol id="i-digestif" viewBox="0 0 24 24"><path d="m6 5 2 15h8l2-15H6ZM7 10h10" /></symbol>
+        <symbol id="i-plus" viewBox="0 0 48 48"><path d="M4 23Q12 21 22 21L23 6L28 4L26 21L45 20L42 24L26 25L25 43L20 45L22 26L3 27Z" fill-rule="evenodd" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-minus" viewBox="0 0 48 48"><path d="M5 24Q22 20 44 21L42 25Q17 25 3 28Z" fill-rule="evenodd" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-bag" viewBox="0 0 48 48"><path d="M7 15L16 14C15 -1 36 -1 34 14L42 13L44 43L4 45ZM10 18L8 41L40 39L39 16L34 17L34 22L30 23L30 17L19 18L19 22L15 23L16 18ZM19 14L31 14C32 2 19 3 19 14Z" fill-rule="evenodd" fill="currentColor" stroke="none"/></symbol>
         <symbol id="i-info" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="9" />
           <path d="M12 11v6m0-10h.01" />
         </symbol>
-        <symbol id="i-venue" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7" /></symbol>
-        <symbol id="i-trash" viewBox="0 0 24 24">
-          <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
-        </symbol>
-        <symbol id="i-outward" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" /></symbol>
-        <symbol id="i-pen" viewBox="0 0 24 24">
-          <path d="m15 5 4 4M4 20l5-1L21 7a1.5 1.5 0 0 0 0-2l-2-2a1.5 1.5 0 0 0-2 0L5 15z" />
-        </symbol>
-        <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+        <symbol id="i-trash" viewBox="0 0 48 48"><path d="M3 11L16 10L18 4L31 3L34 9L46 8L44 12L4 15ZM20 10L30 9L29 6L21 7ZM9 18L13 16L15 41L32 40L36 15L40 14L35 44L12 45ZM18 21L21 20L22 36L19 37ZM28 19L31 18L29 35L26 36Z" fill-rule="evenodd" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-outward" viewBox="0 0 48 48"><path d="M3 32C10 23 22 13 30 9L18 10L6 11L9 7C22 6 31 5 40 2L41 4Q35 16 34 28L30 31Q29 23 34 10C23 17 12 26 5 35Z" fill-rule="evenodd" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-pen" viewBox="0 0 48 48"><path d="M4 43L9 29L33 4Q36 1 43 7Q48 12 41 17L18 40ZM11 32L9 39L15 37ZM13 29L19 35L36 16L30 11ZM33 8L39 13L41 10L36 6Z" fill-rule="evenodd" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-check" viewBox="0 0 48 48"><path d="M4 23L7 20Q14 24 19 31Q25 23 43 7L45 9Q29 28 20 39L17 39Q11 29 4 23Z" fill-rule="evenodd" fill="currentColor" stroke="none"/></symbol>
       </defs>
     </svg>
     <div id="header-home">
@@ -151,7 +130,6 @@
     </div>
     <main id="main">
       <section class="hero" id="home" aria-labelledby="hero-title">
-        <div id="orb" aria-hidden="true"><canvas></canvas></div>
         <h1 class="hero-mark" id="hero-title">
           <span class="lockup"
             ><img
@@ -164,16 +142,14 @@
           ></span>
         </h1>
         <a class="enter hero-enter" href="#panini" aria-label="Vai al menù"
-          ><svg class="icon" aria-hidden="true"><use href="#i-down" /></svg
-        ></a>
+          ></a>
       </section>
       <div id="catalog"><p class="shell loading" role="status">Il menù sta arrivando…</p></div>
       <section id="locale" class="venue-section shell" aria-labelledby="venue-title">
         <h2 id="venue-title" data-copy="venue">Il locale</h2>
         <div id="wall" class="masonry"></div>
         <a class="enter" href="#social" aria-label="Social"
-          ><svg class="icon" aria-hidden="true"><use href="#i-down" /></svg
-        ></a>
+          ></a>
       </section>
       <section id="social" aria-labelledby="social-title" class="social-section shell">
         <h2 class="closing-title" id="social-title" data-copy="follow">Seguici</h2>
@@ -206,7 +182,7 @@
               />
               <canvas width="1" height="1"></canvas>
             </div>
-            <span>Instagram</span><svg class="icon" aria-hidden="true"><use href="#i-right" /></svg>
+            <span>Instagram</span>
           </a>
           <a
             class="social-tile"
@@ -236,54 +212,37 @@
               />
               <canvas width="1" height="1"></canvas>
             </div>
-            <span>Facebook</span><svg class="icon" aria-hidden="true"><use href="#i-right" /></svg>
+            <span>Facebook</span>
           </a>
         </div>
       </section>
       <section class="info-section shell" id="info" aria-labelledby="visit-title">
         <div class="visit">
-          <h2 class="closing-title" id="visit-title" data-copy="visit">Ti aspettiamo.</h2>
-          <div class="visit-grid">
-            <a
-              class="place-tile"
-              id="address"
-              href="https://www.google.com/maps/search/?api=1&amp;query=Studio+Memento+Maniago"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <img
-                src="assets/venue/v5/exterior-v5.webp"
-                width="1536"
-                height="1024"
-                loading="lazy"
-                decoding="async"
-                alt=""
-              />
-              <div class="place-details">
-                <strong>Piazza Trento 12</strong>
-                <span>33085 Maniago (PN)</span>
+          <h2 class="sr-only" id="visit-title" data-copy="visit">Ti aspettiamo!</h2>
+          <div class="finish">
+            <img class="shop" src="assets/venue/ingresso.webp" alt="" width="1672" height="941" loading="lazy" decoding="async">
+            <div class="fox" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <a class="shop-sign" href="#home" aria-label="Memento Food · Home"><span class="lockup"><img src="assets/brand/seal.svg" width="636" height="568" alt="Memento Food" loading="lazy"><span class="food-glow" aria-hidden="true"></span></span></a>
+            <div class="shop-info">
+              <div class="shop-block">
+                <a id="address" target="_blank" rel="noopener noreferrer">
+                  <strong>Piazza Trento 12</strong>
+                  <span>33085 Maniago - Pordenone</span>
+                </a>
+                <div id="hours"></div>
               </div>
-              <svg class="icon" aria-hidden="true"><use href="#i-right" /></svg>
-            </a>
-            <div class="hours-tile">
-              <div class="brand" role="img" aria-label="Memento Food">
-                <img src="assets/brand/signature.svg" width="1336" height="270" alt="" />
+              <div class="shop-block contact">
+                <a id="phone"></a>
+                <a id="email"></a>
+                <a id="web" href="https://mementostudio.it/" rel="noopener noreferrer" target="_blank">mementostudio.it</a>
               </div>
-              <h3 class="sr-only" data-copy="hours">Orari</h3>
-              <div id="hours"></div>
-            </div>
-            <div class="contact-tile">
-              <h3 class="place-line" data-copy="contact">Contatti</h3>
-              <a id="phone"></a>
-              <a id="email"></a>
             </div>
           </div>
         </div>
         <footer>
           <div class="privacy-links">
             <button data-policy="privacy">Privacy</button>
-            <button data-policy="cookies">Cookie policy</button>
-            <button data-cookie-settings data-copy="privacySettings">Preferenze privacy</button>
+            <button data-policy="cookies">Cookie</button>
           </div>
           <a class="studio" href="https://mementostudio.it/" target="_blank" rel="noopener noreferrer">
             <span>Concept by</span
@@ -293,7 +252,7 @@
       </section>
     </main>
     <div id="dock-home">
-      <div class="dock-wrap" id="dock"><nav class="dock-islands" aria-label="Menù" id="dock-nav"></nav></div>
+      <div class="dock-wrap" id="dock"><nav class="mf-nav" data-design="a" aria-label="Menù" id="dock-nav"></nav></div>
     </div>
     <dialog class="player" id="player" aria-labelledby="player-title" aria-describedby="gesture-hint">
       <button class="player-close icon-button" id="player-close" aria-label="Torna al menù" autofocus>

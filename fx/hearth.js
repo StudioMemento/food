@@ -8,7 +8,9 @@ uniform sampler2D past;
 uniform sampler2D future;
 uniform sampler2D pigment;
 uniform vec2 size;
+uniform float band;
 uniform float edge;
+uniform float vertical;
 uniform float progress;
 uniform float time;
 uniform float activity;
@@ -16,26 +18,25 @@ ${flame}
 vec3 atlas(vec2 uv) {return mix(texture(past,uv).rgb,texture(future,uv).rgb,progress);}
 vec3 hearth(float x,float y,float side){
   float t=time;
-  // Shape the plume in physical pixels. A portrait screen shows a taller
-  // window on the fire instead of stretching the plume to screen height.
-  float span=edge*size.x;
-  float unit=min(size.y,span*mix(3.35,4.35,smoothstep(.78,1.3,size.x/size.y)));
-  float portrait=1.-smoothstep(.72,1.15,size.x/size.y);
-  float fuelY=mix(mix(.345,.44,side),mix(.416,.496,side),portrait);
-  float drift=.04*sin(.59*t+side*2.35);
-  float z=(y-fuelY)*size.y/unit-drift;
-  float aspect=min(span/unit,.70);
-  float localY=z+mix(.345,.44,side)+drift;
+  // The axis parallel to the bezel never depends on the scroll position.
+  // edge is the resting width. band is the current width, anchored at x=0 on each side.
+  float span = size.x * edge;
+  float unit = min(size.y, max(size.y * .90, span * 3.65));
+  float fuelY = mix(mix(.415,.493,side),mix(.465,.535,side),vertical);
+  float drift = .035*sin(.59*t+side*2.35);
+  float z = (y-fuelY)*size.y/unit-drift;
+  float aspect = mix(.36,.43,vertical);
+  float localY = z+mix(.345,.44,side)+drift;
   vec2 p=vec2(x*aspect,localY);
   vec2 wind=vec2(7.7*side,.0);
   vec2 uv=vec2(mix(x*.48,1.-x*.48,side),clamp(localY,0.,1.));
   vec3 streams=atlas(uv);
   // Warp several layers in the rising hot air. Each bank has an independent phase.
-  vec2 q=vec2(p.x*6.,p.y*4.65-t*.135)+wind;
+  vec2 q=vec2(p.x*7.7,p.y*5.2-t*.135)+wind;
   float v=mist(q+vec2(1.6,2.4));
   float d=mist(q*1.63+vec2(2.4*v,-.104*t));
   float turn=(v-.5)*.8+(d-.5)*.51+.052*(streams.b-.3);
-  float dust=mist(vec2(12.,8.)*p+vec2(turn*5.,-t*.43)+wind+2.7*d);
+  float dust=mist(vec2(15.,10.)*p+vec2(turn*5.,-t*.43)+wind+2.7*d);
   float curl=(dust-.50)*.29+turn;
   vec2 coord=uv+vec2((.5-side)*curl*.45,(dust-.5)*.09);
   vec3 f=atlas(clamp(coord,.001,.999));
@@ -54,11 +55,11 @@ vec3 hearth(float x,float y,float side){
   envelope*=1.-smoothstep(.52,.92,abs(z-.11));
   float source=.23+.8*smoke+.32*pillar+.42*bloom;
   float flames=lift*(ribbon*(.14+.7*tendril)+rim*.20)*(1.-smoothstep(.31,.72,x));
-  float heat=(.58*core+.32*body+.48*flames)*source;
+  float heat=(.55*core+.32*body+.56*flames)*source*mix(1.,1.24,vertical);
   float haze=lift*bell((x-curl*.64)/.61)*smoke*(.23+.55*tendril);
   vec3 lit=temperature(heat);
   vec3 ash=mix(vec3(.30,.16,.108),vec3(.35,.25,.19),smoothstep(.07,.45,z));
-  vec3 color=lit+ash*haze;
+  vec3 color=lit+ash*haze*(1.+vertical*.36);
   return clamp(color,0.,1.)*envelope;
 }
 
@@ -86,15 +87,18 @@ vec3 wake(vec2 uv) {
   return (hot+ash*smoke)*smoothstep(.00028,.008,fuel);
 }
 void main() {
-  float dist=min(vUv.x,1.-vUv.x);
-  float x=dist/edge;
-  vec3 light=vec3(0.);
-  if(x<1.)light=hearth(x,vUv.y,step(.5,vUv.x));
-  if(activity>.5) light+=wake(vUv);
-  outColor=emitLight(light);
+  vec2 q = vertical > .5 ? vec2(1.-vUv.y,1.-vUv.x) : vUv;
+  float distanceToEdge = min(q.x,1.-q.x);
+  float x = distanceToEdge / band;
+  vec3 light = vec3(0.);
+  if (x < 1.) light = hearth(x,q.y,step(.5,q.x));
+  if (activity > .5) light += wake(vUv)*.54;
+  outColor = emitLight(light);
 }`;
 
 export function mountHearth(host, reduce, fine) {
+  if (reduce) { host.classList.add('still'); return; }
+  const axes = matchMedia('(max-width:760px), (max-width:1023px) and (max-height:600px)');
   const canvas = host.querySelector('canvas'),
     probe = host.querySelector('i');
   const gpu = graphics(canvas);
@@ -126,7 +130,7 @@ export function mountHearth(host, reduce, fine) {
     if (document.hidden || gl.isContextLost()) return;
     if (!reduce) raf = requestAnimationFrame(frame);
     const delta = stamp ? (now - stamp) * 0.001 : 0;
-    if (!reduce && stamp && delta < (fine ? 0.022 : 0.032)) return;
+    if (!reduce && stamp && delta < (fine ? 0.028 : 0.033)) return;
     stamp = now;
     const dt = Math.min(0.066, delta);
     clock += dt;
@@ -147,16 +151,22 @@ export function mountHearth(host, reduce, fine) {
     gl.uniform1f(u.activity, ink ? 1 : 0);
     gl.uniform1f(u.time, clock);
     gl.uniform1f(u.progress, Math.max(0, 1 - (next - clock) / interval));
+    const vertical = axes.matches;
+    const spread = host.spread ?? 1;
+    const band = edge + (.5 - edge) * spread;
     gl.uniform1f(u.edge, edge);
-    gl.uniform2f(u.size, width, height);
-    if (ink) draw();
+    gl.uniform1f(u.band, band);
+    gl.uniform1f(u.vertical, vertical ? 1 : 0);
+    gl.uniform2f(u.size, vertical ? height : width, vertical ? width : height);
+    if (ink || band > .46) draw();
     else {
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.SCISSOR_TEST);
-      const px = Math.ceil(canvas.width * edge);
-      gl.scissor(0, 0, px, canvas.height);
+      const w = canvas.width, h = canvas.height;
+      const px = Math.ceil((vertical ? h : w) * band);
+      gl.scissor(0, 0, vertical ? w : px, vertical ? px : h);
       draw();
-      gl.scissor(canvas.width - px, 0, px, canvas.height);
+      gl.scissor(vertical ? 0 : w - px, vertical ? h - px : 0, vertical ? w : px, vertical ? px : h);
       draw();
       gl.disable(gl.SCISSOR_TEST);
     }
@@ -166,14 +176,14 @@ export function mountHearth(host, reduce, fine) {
     width = host.clientWidth;
     height = host.clientHeight;
     if (!width || !height) return;
-    const res = Math.min(devicePixelRatio, 1.35, Math.sqrt(1280000 / (width * height)), 1760 / width);
+    const res = Math.min(devicePixelRatio, 1.35, Math.sqrt(900000 / (width * height)), 1460 / width);
     const w = Math.round(width * res),
       h = Math.round(height * res);
     if (w !== canvas.width || h !== canvas.height) {
       canvas.width = w;
       canvas.height = h;
     }
-    edge = probe.getBoundingClientRect().width / width;
+    edge = Math.min(.38, probe.getBoundingClientRect().width / (axes.matches ? height : width));
     if (splash && Math.abs(lastAspect - width / height) > 0.018) {
       splash.remove();
       splash = null;
@@ -181,17 +191,21 @@ export function mountHearth(host, reduce, fine) {
     stamp = 0;
     if (!raf) raf = requestAnimationFrame(frame);
   }
+  host.classList.remove('no-wake');
   let canDraw = fine && !reduce;
   function pointer(e) {
+    if (axes.matches || e.target.closest?.('input,textarea,select,dialog.sheet')) { leave(); return; }
     if (!canDraw || e.pointerType !== 'mouse' || !width || !height || e.buttons) return;
     if (!splash) {
       lastAspect = width / height;
       try {
         splash = createSplash(gpu, lastAspect);
       } catch {
+        host.classList.add('no-wake');
         canDraw = false;
       }
       if (!splash) {
+        host.classList.add('no-wake');
         canDraw = false;
         return;
       }

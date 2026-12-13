@@ -1,5 +1,5 @@
 // Pointer pigment and velocity. Adapted from React Bits Splash Cursor.
-// David Haz · fx/LICENSE.md. Monochrome #f97316, size .4, trail 2.5.
+// David Haz · fx/LICENSE.md. Monochrome #f97316, pigment tuned for the desktop wake.
 // No click burst, vorticity pass, auto splash, introductory motion or hue cycling.
 const kernels = {
   splat: `uniform sampler2D uTarget;
@@ -83,7 +83,7 @@ export function createSplash(gpu, aspect) {
   function point(x, y, now) {
     if (!prev || now - expires > 0) prev = [x, y];
     latest = [x, y];
-    expires = now + 3200;
+    expires = now + 1750;
   }
   function inject(target, dx, dy, power) {
     const u = ops.splat(target[1]);
@@ -91,7 +91,7 @@ export function createSplash(gpu, aspect) {
     gl.uniform1f(u.aspectRatio, aspect);
     gl.uniform2fv(u.pointA, prev);
     gl.uniform2fv(u.pointB, latest);
-    gl.uniform1f(u.radius, 0.00058 * Math.min(1.8, Math.max(aspect, 1)));
+    gl.uniform1f(u.radius, 0.00034 * Math.min(1.8, Math.max(aspect, 1)));
     gl.uniform3f(u.color, dx, dy, power);
     draw();
     target.reverse();
@@ -115,9 +115,9 @@ export function createSplash(gpu, aspect) {
       const length = Math.hypot(dx, dy) * Math.max(1, aspect);
       if (length > 0.0002 && length < 0.52) {
         const scale =
-          1 / Math.sqrt(1 + length / (1.77 * Math.sqrt(0.00058 * Math.min(1.8, Math.max(aspect, 1)))));
-        inject(vel, dx * 3450 * scale, dy * 3450 * scale, 0);
-        inject(ink, 0.225 * scale, 0, 0);
+          1 / Math.sqrt(1 + length / (1.77 * Math.sqrt(0.00034 * Math.min(1.8, Math.max(aspect, 1)))));
+        inject(vel, dx * 2270 * scale, dy * 2270 * scale, 0);
+        inject(ink, 0.166 * scale, 0, 0);
         dirty = true;
       }
       prev = latest;
@@ -130,7 +130,7 @@ export function createSplash(gpu, aspect) {
     draw();
     gl.bindFramebuffer(gl.FRAMEBUFFER, pressure[0].fb);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 6; i++) {
       u = ops.pressure(pressure[1]);
       texel(u);
       sample(u.uDivergence, div);
@@ -150,7 +150,7 @@ export function createSplash(gpu, aspect) {
       sample(u.uVelocity, vel[0]);
       sample(u.uSource, target[0], 1);
       gl.uniform1f(u.dt, dt);
-      gl.uniform1f(u.dissipation, target === vel ? 2 : 3.5 / 2.5);
+      gl.uniform1f(u.dissipation, target === vel ? 2 : 2.85);
       draw();
       target.reverse();
     }

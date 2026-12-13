@@ -1,4 +1,4 @@
-import { mountOrb } from './orb.js';
+import { gestures } from './gestures.js';
 import { mountEdges } from './gradual.js';
 import { mountHearth } from './hearth.js';
 import { mountBakery } from './bread.js';
@@ -41,6 +41,7 @@ function attach(id, run) {
 }
 
 mountEdges();
-attach('orb', (el) => mountOrb(el, motion.matches));
-attach('hearth', (el) => mountHearth(el, motion.matches, fine.matches));
+const fire = document.getElementById('hearth');
+gestures(fire, motion);
+requestAnimationFrame(() => attach('hearth', el => mountHearth(el, motion.matches, fine.matches)));
 mountBakery(motion);

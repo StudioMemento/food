@@ -1,7 +1,7 @@
 // React Bits Gradual Blur · David Haz · fx/LICENSE.md
 // Variances add across the masked layers. No tint or solid overlay.
 export function mountEdges() {
-  const count = 7;
+  const count = 5;
   const level = (t) => (Math.pow(2, 4 * t) - 1) / 15;
   for (const [selector, edge] of [
     ['#topbar', 'top'],

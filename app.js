@@ -1,3 +1,4 @@
+import { Ink } from './ink.js';
 import { ui, localizeCatalog, locales, allergenWords } from './i18n.js';
 import { initCatalogPreview } from './catalog-preview.js';
 import { weeklyRows } from './hours.js';
@@ -215,18 +216,49 @@ function renderCatalog() {
   catalogPreview.refresh();
   refreshCue();
 }
+let dockLanguage;
+let labelTimer;
 function renderDock() {
-  const buttons = (list) =>
-    list
-      .map(
-        (c) =>
-          `<button class="dock-category ${currentCategory === c.id ? 'active' : ''}" data-category="${c.id}" aria-label="${esc(c[lang])}" title="${esc(c[lang])}" ${currentCategory === c.id ? 'aria-current="true"' : ''}>${icon(c.icon)}</button>`
-      )
-      .join('');
-  $('#dock-nav').innerHTML =
-    `<div class="dock-group" aria-label="${t('food')}">${buttons(categories.filter((c) => c.group === 'food'))}</div><i class="dock-divider" aria-hidden="true"></i><div class="dock-group" aria-label="${t('drinks')}">${buttons(categories.filter((c) => c.group !== 'food'))}</div><i class="dock-divider" aria-hidden="true"></i><div class="dock-tools"><a class="dock-venue ${currentCategory === 'locale' ? 'active' : ''}" href="#locale" aria-label="${t('venue')}" title="${t('venue')}">${icon('venue')}</a></div>`;
+  const root = $('#dock-nav');
+  if (dockLanguage !== lang) {
+    dockLanguage = lang;
+    const entries = [...categories.map(c => [c.id, c[lang]]), ['locale', t('venue')]];
+    root.innerHTML = '<div class="mf-pictos">' + entries.map(([id,text], index) =>
+      `<button class="mf-target mf-symbol" type="button" aria-label="${esc(text)}" data-category="${id}">
+        ${Ink.icon(index)}<span class="mf-name">${esc(text)}</span>${Ink.mark()}
+      </button>`
+    ).join('') + '</div>';
+  }
+  for(const el of root.querySelectorAll('[data-category]')) {
+    if (el.dataset.category === currentCategory) el.setAttribute('aria-current','true');
+    else el.removeAttribute('aria-current');
+  }
   refreshBadge();
 }
+function renderSigns() {
+  const text = Ink.cue(lang);
+  $$('.enter').forEach(el => {el.innerHTML = text;});
+  $('#scroll-cue i').innerHTML = text;
+}
+const nav = $('#dock-nav');
+nav.addEventListener('keydown', e => {
+  const buttons = $$('[data-category]',nav);
+  const position = buttons.indexOf(e.target.closest('button'));
+  if (position === -1 || e.altKey || e.ctrlKey || e.metaKey) return;
+  const target = {Home:0,End:buttons.length-1,ArrowRight:position+1,ArrowLeft:position-1}[e.key];
+  if (target === undefined) return;
+  e.stopPropagation();
+  e.preventDefault();
+  const next = buttons[(target+buttons.length)%buttons.length];
+  next.focus({preventScroll:true});
+  next.click();
+});
+nav.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse') return;
+  clearTimeout(labelTimer);
+  nav.classList.add('mf-touch');
+  labelTimer = setTimeout(()=>nav.classList.remove('mf-touch'),950);
+}, {passive:true});
 function goSection(id) {
   if (active) closePlayer(false);
   closeLanguages();
@@ -321,8 +353,8 @@ function openPlayer(id, push = true) {
     if (n !== 3)
       return `<button class="thumb-button" data-thumb="${other.id}" aria-label="${esc(name(other))}">${img}</button>`;
     return `<button class="thumb-button thumb-center" id="reveal-control" aria-label="${esc(t('reveal'))}" aria-pressed="false" aria-current="true">
-     <svg class="icon flip" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-       <path d="M5 15.5 12 8.5 19 15.5"/>
+     <svg class="icon flip" viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+       <path transform="translate(0 48) scale(1 -1)" d="M2 14C10 15 17 21 23 27Q31 19 44 11C42 16 31 26 24 36L21 37Q16 28 2 16Z"/>
      </svg>${img}</button>`;
   }).join('');
   renderDock();
@@ -387,9 +419,8 @@ function reflectChevron(button, down) {
           ? 0.5 + 0.5 * Math.sin((((t - 0.56) / 0.44) * Math.PI) / 2)
           : 0.5;
     const axis = from + (to - from) * eased;
-    const y = 3.5 * axis;
     line.dataset.axis = axis;
-    line.setAttribute('d', `M5 ${12 + y} 12 ${12 - y} 19 ${12 + y}`);
+    line.setAttribute("transform", "translate(0 "+(24 + 24 * axis)+") scale(1 "+(-axis)+")");
     if (t < 1 && button.isConnected) flipFrame = requestAnimationFrame(draw);
   }
   draw(start);
@@ -449,7 +480,7 @@ document.addEventListener('keydown', (e) => {
 let touchStart = null,
   pendingTap = null,
   swallowClick = false;
-const interactive = 'button,a,input,select,textarea,label,#language,.dock-islands';
+const interactive = 'button,a,input,select,textarea,label,#language,.mf-nav';
 player.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || !e.isPrimary) return;
   swallowClick = false;
@@ -653,7 +684,7 @@ function editRow(index) {
   const item = byId.get(row.id);
   editDialog.innerHTML =
     dialogHeading(name(item), 'edit-title') +
-    `<form id="edit-form"><p>${t('editingAll')}</p>${isDouble(item) ? `<label class="field-label" for="variant">${t('variant')}</label><select id="variant" name="variant"><option value="standard" ${row.variant === 'standard' ? 'selected' : ''}>${t('standard')} · ${money(item.priceCents)}</option><option value="double" ${row.variant === 'double' ? 'selected' : ''}>${t('double')} · ${money(item.priceCents + 400)}</option></select>` : ''}<h3>${t('ingredients')}</h3><p>${t('removeIntro')}</p><div class="editor-list">${item.ingredients[lang].map((v, i) => `<label><input type="checkbox" name="ingredient" value="${i}" ${row.removed.includes(i) ? '' : 'checked'}>${esc(v)}</label>`).join('')}</div><label class="field-label" for="item-note">${t('note')}</label><textarea id="item-note" name="note" maxlength="180" placeholder="${t('notesPlaceholder')}">${esc(row.note)}</textarea><div class="cart-total"><span>${t('quantity')}</span><strong>${row.qty}</strong></div><button class="primary-button" type="submit">${t('save')}</button><button class="secondary-button" type="button" data-close-dialog>${t('cancel')}</button></form>`;
+    `<form id="edit-form">${row.qty>1?'<p>'+t('editingAll')+'</p>':''}${isDouble(item) ? `<label class="field-label" for="variant">${t('variant')}</label><select id="variant" name="variant"><option value="standard" ${row.variant === 'standard' ? 'selected' : ''}>${t('standard')} · ${money(item.priceCents)}</option><option value="double" ${row.variant === 'double' ? 'selected' : ''}>${t('double')} · ${money(item.priceCents + 400)}</option></select>` : ''}<h3>${t('ingredients')}</h3><p>${t('removeIntro')}</p><div class="editor-list">${item.ingredients[lang].map((v, i) => `<label><input type="checkbox" name="ingredient" value="${i}" ${row.removed.includes(i) ? '' : 'checked'}>${esc(v)}</label>`).join('')}</div><label class="field-label" for="item-note">${t('note')}</label><textarea id="item-note" name="note" maxlength="180" placeholder="${t('notesPlaceholder')}">${esc(row.note)}</textarea><div class="cart-total"><span>${t('quantity')}</span><strong>${row.qty}</strong></div><button class="primary-button" type="submit">${t('save')}</button><button class="secondary-button" type="button" data-close-dialog>${t('cancel')}</button></form>`;
   editDialog.showModal();
 }
 editDialog.addEventListener('submit', (e) => {
@@ -702,7 +733,6 @@ function showSummary() {
     `<p class="demo-message">${t('demoMessage')}</p>
     <ul id="order-summary" tabindex="0" aria-label="${t('orderTitle')}">${lines}</ul>
     <div class="summary-total"><span>${t('total')}</span><strong>${total}</strong></div>
-    <p class="demo-thanks">${t('thanks')}</p>
     <a class="primary-button" data-studio href="${esc(config.website)}" target="_blank" rel="noopener noreferrer">
       ${t('site')}${icon('outward')}
     </a>`;
@@ -794,36 +824,32 @@ Object.assign(allergenDetail, {
   ],
 });
 function showAllergens(id) {
-  const item = byId.get(id),
-    frozen = {
-      it: [
-        'Prodotti surgelati',
-        'Prodotto surgelato all’origine.',
-        'Per ulteriori informazioni, chiedere al personale',
-      ],
-      en: ['Frozen products', 'Product frozen at source.', 'For further information, please ask our staff'],
-      de: [
-        'Tiefkühlprodukte',
-        'Bei der Herstellung tiefgefroren.',
-        'Für weitere Informationen fragen Sie bitte unser Personal',
-      ],
-      fr: [
-        'Produits surgelés',
-        'Produit surgelé à l’origine.',
-        'Pour plus d’informations, veuillez vous adresser au personnel',
-      ],
-      es: [
-        'Productos congelados',
-        'Producto congelado en origen.',
-        'Para más información, consulte al personal',
-      ],
-    }[lang];
+  const item = byId.get(id);
+  const [list, empty, help, star] = {
+    it: ['Legenda completa','Nessun allergene indicato nella demo.','Per le allergie chiedi sempre al personale.', 'Il simbolo * indica un prodotto surgelato all’origine.'],
+    en: ['Full list','No allergens listed in the demo.','For allergy information, always ask staff.', '* marks a product frozen at source.'],
+    de: ['Alle Allergene','In der Demo sind keine Allergene angegeben.','Bei Allergien bitte immer das Personal fragen.', '* kennzeichnet ein bereits bei der Herstellung tiefgefrorenes Produkt.'],
+    fr: ['Liste complète','Aucun allergène indiqué dans la démo.', 'En cas d’allergie, demandez toujours conseil au personnel.', '* indique un produit surgelé à la source.'],
+    es: ['Lista completa','No se indican alérgenos en la demo.','En caso de alergia, consulta siempre al personal.', '* indica un producto congelado en origen.']
+  }[lang];
+  const known = allergens[lang];
+  const featured = item.allergens
+    .map(n => `<li class="present"><b>${n}</b><strong>${esc(known[n-1])}</strong></li>`).join('');
+  const full = known.map((label,i) => {
+    const present = item.allergens.includes(i+1);
+    return `<li class="${present ? 'present' : ''}"><b>${i+1}</b><strong>${esc(label)}</strong>
+      <span>${esc(allergenDetail[lang][i])}${present?'<i class="sr-only">'+esc(t('present'))+'</i>':''}</span></li>`;
+  }).join('');
   infoDialog.classList.remove('summary-modal');
   infoDialog.classList.add('allergen-modal');
-  infoDialog.innerHTML =
-    dialogHeading(name(item), 'modal-title') +
-    `<ol class="allergen-legend">${allergens[lang].map((label, index) => `<li class="${item.allergens.includes(index + 1) ? 'present' : ''}"><b>${index + 1}</b><strong>${esc(lang === 'it' && index === 0 ? 'Cereali' : label)}</strong><span>${allergenDetail[lang]?.[index] || allergenDetail.en[index] || ''}</span>${item.allergens.includes(index + 1) ? '<i class="sr-only">' + t('present') + '</i>' : ''}</li>`).join('')}<li class="frozen-legend"><b>*</b><strong>${frozen[0]}</strong><span>${frozen[1]}</span></li></ol><p class="allergen-footnote">${frozen[2]}</p><p>${t('allergenNote')}</p>`;
+  infoDialog.innerHTML = dialogHeading(name(item),'modal-title') +
+    `<h3>${esc(t('allergens'))}</h3>
+      ${featured ? '<ul class="allergen-legend quick-list">'+featured+'</ul>' : '<p>'+empty+'</p>'}
+      <p class="allergen-footnote">${help}</p>
+      <p>${esc(t('allergenNote'))}</p>
+      <details><summary>${list}</summary><ol class="allergen-legend">${full}</ol><p>${star}</p></details>`;
   infoDialog.showModal();
+  infoDialog.scrollTop = 0;
 }
 [cartDialog, editDialog, infoDialog].forEach((dialog) => {
   dialog.addEventListener('click', (e) => {
@@ -919,7 +945,7 @@ function updateHours() {
     .filter((row) => row.open || groups.length === 1)
     .map(
       (row) =>
-        `<div class="hours-row"><span>${esc(row.day)}${row.end ? ' – ' + esc(row.end) : ''}</span><span>${esc(row.hours)}</span></div>`
+        `<div class="hours-row"><span>${esc(row.hours)}</span> <span>${esc(row.day)}${row.end ? ' - ' + esc(row.end) : ''}</span></div>`
     )
     .join('');
 }
@@ -940,8 +966,9 @@ function translate() {
   $('.hero-enter').setAttribute('aria-label', t('skip'));
   $('#locale .enter').setAttribute('aria-label', t('follow'));
   $('.return-home').setAttribute('aria-label', 'Memento Food · ' + t('toTop'));
-  $('#address').setAttribute('aria-label', 'Piazza Trento 12 · Maniago');
+  $('#address').setAttribute('aria-label', 'Piazza Trento 12 · 33085 Maniago - Pordenone');
   renderCatalog();
+  renderSigns();
   renderDock();
   refreshBadge();
   updateHours();
@@ -985,7 +1012,7 @@ document.addEventListener('click', async (e) => {
   const category = e.target.closest('[data-category]');
   if (category) {
     currentCategory = category.dataset.category;
-    if (active) openPlayer(byCategory[currentCategory][0].id);
+    if (active && currentCategory !== 'locale') openPlayer(byCategory[currentCategory][0].id);
     else goSection(currentCategory);
     renderDock();
     return;
@@ -1048,6 +1075,8 @@ $('#instagram').href = config.instagram;
 $('#facebook').href = config.facebook;
 $('#address').href = config.map;
 $('.studio').href = config.website;
+$('#web').href = config.website;
+$('#web').textContent = config.website.replace(/^https?:\/\//, '').replace(/\/$/, '');
 $('#phone').textContent = config.phoneDisplay || config.phone;
 $('#phone').href = 'tel:' + config.phone;
 $('#email').textContent = config.email;
@@ -1065,10 +1094,5 @@ if (directItem && byId.has(directItem)) {
   if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
 }
 onScroll();
-document.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('contextmenu', (e) => {if (!editable(e.target)) e.preventDefault()});
 
-document.addEventListener('memento-clear-local', () => {
-  cart = [];
-  refreshBadge();
-  if (cartDialog.open) renderCart();
-});

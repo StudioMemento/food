@@ -25,7 +25,7 @@ float mist(vec2 p) {
 }
 float bell(float x){return exp(-x*x);}
 
-// Heat colour is shared by the edge lights, the orb and the pointer wake.
+// Heat colour is shared by the edge lights, the highlights and the pointer wake.
 vec3 temperature(float h) {
   h=max(h,0.);
   float h2=h*h;

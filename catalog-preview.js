@@ -1,6 +1,6 @@
 // The same state drives the photo and label. Scroll stays native on touch screens.
 export function initCatalogPreview(root) {
-  const mobile = matchMedia('(pointer:coarse), (hover:none)');
+  const mobile = matchMedia('(pointer:coarse), (hover:none), (max-width:520px)');
   const nearby = new Set(),
     shown = new Set();
   const lookup = (node) => node?.closest?.('.product-card')?.querySelector('.card-open');

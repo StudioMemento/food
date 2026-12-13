@@ -142,7 +142,7 @@ export function breadPainter(canvas, name) {
 // At rest the two frames rendered from the material are plain WebP images.
 // Only a changing temperature requires GPU work. Links are always single-tap.
 export function mountBakery(motion) {
-  const touch = matchMedia('(hover:none), (pointer:coarse)');
+  const touch = matchMedia('(hover:none), (pointer:coarse), (max-width:520px)');
   const controls = new Map();
   const watch = new IntersectionObserver(
     (entries) => {
