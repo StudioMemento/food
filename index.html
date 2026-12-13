@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
-    <meta name="build" content="Memento Food V12" />
-    <title>Memento Food — Burgers · Beer · Good times</title>
+    <meta name="build" content="Memento Food V13" />
+    <title>Memento Food</title>
     <meta
       name="description"
       content="Memento Food. Panini alla griglia, birre e cocktail. Scopri gli ingredienti, sfoglia il menù fotografico e componi la tua selezione."
@@ -24,7 +24,9 @@
         margin: 0;
       }
     </style>
-     <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/brand/food-icon.png" type="image/png" sizes="180x180" />
+    <link rel="icon" href="assets/brand/food-mark.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="assets/brand/food-icon.png" sizes="180x180" />
     <link rel="preload" href="assets/brand/signature.svg" as="image" fetchpriority="high" />
     <link rel="preload" href="assets/brand/food.svg" as="image" crossorigin />
     <link rel="preload" href="assets/brand/seal.svg" as="image" fetchpriority="high" />
@@ -73,7 +75,7 @@
     <div id="header-home">
       <header id="topbar" class="topbar">
         <div class="topbar-inner shell">
-          <a class="brand return-home" href="#home" aria-label="Memento Food — home">
+          <a class="brand return-home" href="#home" aria-label="Memento Food">
             <span class="lockup"
               ><img
                 src="assets/brand/signature.svg"
@@ -119,6 +121,13 @@
     <main id="main">
       <section class="hero" id="home" aria-labelledby="hero-title">
         <h1 class="hero-mark" id="hero-title">
+          <span id="plume" aria-hidden="true">
+            <img id="heat-source" hidden width="512" height="512" src="assets/brand/food-source.png" alt="" />
+            <img class="plume-still" src="assets/brand/plume.webp" width="660" height="600" alt="" />
+            <video muted playsinline loop preload="none" disablepictureinpicture data-src="assets/brand/plume.mp4"></video>
+            <canvas class="vapour"></canvas>
+            <canvas class="sparks"></canvas>
+          </span>
           <a class="hero-link" href="#panini" aria-label="Memento Food · Vai al menù">
             <span class="lockup">
               <img src="assets/brand/seal.svg" width="636" height="568" alt="Memento Food"
@@ -127,11 +136,13 @@
             </span>
           </a>
         </h1>
+        <a class="enter hero-enter" href="#panini" aria-label="Vai al menù"></a>
       </section>
       <div id="catalog"><p class="shell loading" role="status">Il menù sta arrivando…</p></div>
       <section id="locale" class="venue-section shell" aria-labelledby="venue-title">
         <h2 id="venue-title"><a href="#social" data-copy="venue">Il locale</a></h2>
         <div id="wall" class="masonry"></div>
+        <a class="enter" href="#social" aria-label="Seguici sui social"></a>
       </section>
       <section id="social" aria-labelledby="social-title" class="social-section shell">
         <h2 class="closing-title" id="social-title" data-copy="follow">Seguici</h2>
@@ -207,15 +218,15 @@
             <a class="shop-sign" href="#home" aria-label="Memento Food · Home"><span class="lockup"><img src="assets/brand/seal.svg" width="636" height="568" alt="Memento Food" loading="lazy"><span class="food-glow" aria-hidden="true"></span></span></a>
             <div class="shop-info">
               <div class="shop-block">
-                <a id="address" target="_blank" rel="noopener noreferrer">
+                <a id="address" href="https://www.google.com/maps/place/Studio+Memento/@46.1728195,12.7091736,17z/data=!3m1!4b1!4m6!3m5!1s0x477983c7589f96e3:0xc01de6724c9b8d3d!8m2!3d46.1728195!4d12.7091736!16s%2Fg%2F11xlzkk8fv" target="_blank" rel="noopener noreferrer">
                   <strong>Piazza Trento 12</strong>
-                  <span>33085 Maniago - Pordenone</span>
+                  <span>33085 Maniago PN</span>
                 </a>
                 <div id="hours"></div>
               </div>
               <div class="shop-block contact">
-                <a id="phone"></a>
-                <a id="email"></a>
+                <a id="phone" href="tel:+393285454661">328 545 4661</a>
+                <a id="email" href="mailto:info@mementostudio.it">info@mementostudio.it</a>
                 <a id="web" href="https://mementostudio.it/" rel="noopener noreferrer" target="_blank">mementostudio.it</a>
               </div>
             </div>

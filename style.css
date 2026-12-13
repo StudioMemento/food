@@ -1,4 +1,4 @@
-/* Memento Food · 12 */
+/* Memento Food · 13 */
 :root {
   color-scheme: dark;
   --ivory: #fff6e6;
@@ -180,14 +180,14 @@ ol {
   background: #000;
 }
 
-/* One edge-to-edge line above the logo. Its luminous tip is always the
+/* One edge-to-edge line below the navigation. Its luminous tip is always the
    true scroll position, even while the user is dragging the bar. */
 #page-progress {
   --thickness: 3px;
   position: fixed;
-  inset: env(safe-area-inset-top, 0px) 0 auto;
+  inset: auto 0 0;
   width: 100vw;
-  height: 18px;
+  height: 15px;
   z-index: 90;
   isolation: isolate;
   overflow: hidden;
@@ -199,7 +199,7 @@ ol {
 #page-progress::before, #page-progress > i {
   position: absolute;
   display: block;
-  inset: 0 0 auto;
+  inset: auto 0 0;
   height: var(--thickness);
   transition: height .2s, filter .2s;
   pointer-events: none;
@@ -213,7 +213,7 @@ ol {
   transform: translate3d(-100%, 0, 0);
   will-change: transform;
   background: linear-gradient(90deg, #f07922 0%, #ffa43c 45%, #ffc06d 82%, #ffe1a3 100%);
-  box-shadow: 0 0 4px #ff8a32e0, 0 1px 11px #ff53045c;
+  box-shadow: 0 0 4px #ff8a32e0, 0 -1px 11px #ff53045c;
 }
 #page-progress > i::after {
   content: '';
@@ -228,7 +228,7 @@ ol {
   content: '';
   position: absolute;
   right: -22px;
-  top: -8px;
+  bottom: -8px;
   width: 55px;
   height: 21px;
   background: radial-gradient(ellipse at center, #ffab4485, #ff56052e 42%, transparent 72%);
@@ -240,7 +240,7 @@ ol {
   #page-progress:hover { --thickness: 5px }
 }
 @media (pointer:coarse) {
-  #page-progress { height: 24px }
+  #page-progress { height: calc(12px + env(safe-area-inset-bottom)) }
 }
 body:has(dialog[open]) #page-progress { visibility: hidden }
 
@@ -257,18 +257,6 @@ body:has(dialog[open]) #page-progress { visibility: hidden }
   --center-y: 48.5%;
   background: #000;
   touch-action: pan-y;
-}
-.hero:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse calc(var(--hero-span) * 0.65) calc(var(--hero-span) * 0.55) at 50% var(--center-y),
-    #30130326 25%,
-    #77300013 52%,
-    transparent 85%
-  );
-  pointer-events: none;
 }
 .hero-mark {
   position: absolute;

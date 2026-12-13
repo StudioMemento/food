@@ -22,8 +22,13 @@ export function mountPageProgress() {
     if (!frame) frame = requestAnimationFrame(paint);
   }
   function measure() {
-    span = Math.max(0, root.scrollHeight - root.clientHeight);
-    queue();
+    const next = Math.max(0, root.scrollHeight - root.clientHeight);
+    const atEnd = last === 1 && !drag && window.scrollY >= Math.min(span,next) - 1;
+    const changed = span !== next;
+    span = next;
+    // Keep the address in view after a phone rotation or a late font swap.
+    if (changed && atEnd && span) jump(span);
+    else queue();
   }
   const resize = new ResizeObserver(measure);
   resize.observe(document.body);
@@ -39,7 +44,10 @@ export function mountPageProgress() {
   }
   function seek(x) {
     const { left, width } = track.getBoundingClientRect();
-    if (width) jump(clamp((x - left) / width) * span);
+    if (!width) return;
+    const inset = drag?.touch ? 10 : 4;
+    const position = x - left;
+    jump(position <= inset ? 0 : position >= width - inset ? span : position / width * span);
   }
   function release(e) {
     if (drag?.id !== e.pointerId) return;
@@ -49,7 +57,7 @@ export function mountPageProgress() {
   }
   track.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0 || !span) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pending: e.pointerType === 'touch' };
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, touch:e.pointerType === 'touch', pending:e.pointerType === 'touch' };
     track.setPointerCapture(e.pointerId);
     if (drag.pending) return;
     e.preventDefault();

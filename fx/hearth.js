@@ -82,11 +82,20 @@ void main() {
   vec3 light=vec3(0.);
   if(x<1.)light=hearth(x,vUv.y,step(.5,vUv.x));
   if(activity>.5) {
+    // Cool edges remain copper red. Hot ridges go through gold to ivory.
     float density=texture(pigment,vUv).x;
-    float ink=1.-exp(-density*3.1);
-    float contour=length(vec2(dFdx(ink),dFdy(ink)));
-    float a=(ink*.47+contour*1.35)*(.61+.39*(1.-smoothstep(0.,1.,x)));
-    light+=amber*a;
+    float heat=1.-exp(-density*6.4);
+    float ridge=length(vec2(dFdx(heat),dFdy(heat)));
+    if (heat>.001) {
+      vec2 uv=vUv*size/34.;
+      float air=noise(uv+vec2(.17*time,-.9*time));
+      float ripple=noise(uv*2.83+air*2.-vec2(.21,.32)*time);
+      heat=clamp(heat*(.79+.31*air+.13*ripple)+.63*ridge,0.,1.);
+      vec3 fire=mix(vec3(.58,.042,.006),vec3(1.,.208,.015),smoothstep(.07,.49,heat));
+      fire=mix(fire,vec3(1.,.61,.083),smoothstep(.43,.75,heat));
+      fire=mix(fire,vec3(1.,.945,.649),smoothstep(.72,.955,heat));
+      light+=fire*(.67*heat+.13*ridge);
+    }
   }
   // Subpixel quantization only in illuminated areas. Black remains exact black.
   float peak=max(light.r,max(light.g,light.b));
@@ -98,6 +107,7 @@ void main() {
 export function mountHearth(host, reduce, fine) {
   const canvas = host.querySelector('canvas'),
     probe = host.querySelector('i');
+  host.classList.remove('no-wake');
   const gpu = graphics(canvas);
   if (!gpu) {
     host.classList.add('still');
@@ -198,6 +208,7 @@ export function mountHearth(host, reduce, fine) {
         canDraw = false;
       }
       if (!splash) {
+        host.classList.add('no-wake');
         canDraw = false;
         return;
       }

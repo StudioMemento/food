@@ -18,7 +18,7 @@ document.addEventListener('dragstart', (e) => {
   if (!editable(e.target)) e.preventDefault();
 });
 
-const mainTitle = document.title;
+const mainTitle = 'Memento Food';
 let returnHash = '',
   leaving = false;
 const $ = (s, root = document) => root.querySelector(s);
@@ -202,10 +202,13 @@ function renderCatalog() {
   <div class="category-intro">
     <img class="category-image" src="assets/categories/${c.id}.webp" alt="" loading="lazy" width="1536" height="1024">
     <div class="category-copy shell">
-      <a class="copy-inner" href="#grid-${c.id}" aria-label="${esc(t('see') + ' · ' + c[lang])}">
-        <h2 id="category-${c.id}" class="${c[lang].length > 9 ? 'long' : ''}">${esc(c[lang])}</h2>
-        <p>${categoryLines(c)}</p>
-      </a>
+      <div class="copy-inner">
+        <a class="jump" href="#grid-${c.id}" aria-label="${esc(t('see') + ' · ' + c[lang])}">
+          <h2 id="category-${c.id}" class="${c[lang].length > 9 ? 'long' : ''}">${esc(c[lang])}</h2>
+          <p>${categoryLines(c)}</p>
+        </a>
+        <a class="category-enter enter" href="#grid-${c.id}" aria-label="${esc(t('see') + ' · ' + c[lang])}"></a>
+      </div>
     </div>
   </div>
   <div class="product-grid shell" id="grid-${c.id}">${byCategory[c.id].map(renderCard).join('')}</div>
@@ -272,6 +275,20 @@ function goSection(id) {
   if (far && !reduced.matches)
     shade.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-out' });
 }
+// Follow the visible section until a product or a dialog takes precedence.
+let sectionName = '';
+const sheets = ['privacy-dialog','info-dialog','edit-dialog','cart-dialog']
+  .map(id => document.getElementById(id));
+function syncTitle() {
+  const panel = sheets.find(el => el.open);
+  const label = panel
+    ? document.getElementById(panel.getAttribute('aria-labelledby'))?.textContent.trim()
+    : active ? name(active) : sectionName;
+  const title = label ? mainTitle + ' ' + label : mainTitle;
+  if (document.title !== title) document.title = title;
+}
+const watchTitle = new MutationObserver(syncTitle);
+for (const sheet of sheets) watchTitle.observe(sheet, { attributes:true, attributeFilter:['open'], childList:true });
 let scrollPending = false;
 function onScroll() {
   if (active || scrollPending) return;
@@ -280,11 +297,21 @@ function onScroll() {
     scrollPending = false;
     if (active) return;
     let found = categories[0];
+    const trigger = innerHeight * 0.4;
+    sectionName = '';
     for (const c of categories) {
-      if (document.getElementById(c.id).getBoundingClientRect().top < innerHeight * 0.4) found = c;
+      if (document.getElementById(c.id).getBoundingClientRect().top >= trigger) break;
+      found = c;
+      sectionName = c[lang];
     }
-    if ($('#locale').getBoundingClientRect().top < innerHeight * 0.4)
+    if ($('#locale').getBoundingClientRect().top < trigger) {
       found = { id: 'locale', group: 'venue' };
+      sectionName = t('venue');
+      if ($('#social').getBoundingClientRect().top < trigger) sectionName = t('follow');
+      if ($('#info').getBoundingClientRect().top < trigger ||
+          window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1) sectionName = t('contact');
+    }
+    syncTitle();
     if (currentCategory !== found.id || group !== found.group) {
       currentCategory = found.id;
       group = found.group;
@@ -293,6 +320,8 @@ function onScroll() {
   });
 }
 window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', onScroll, { passive: true });
+window.addEventListener('pageshow', onScroll);
 
 function preload(src) {
   const im = new Image();
@@ -353,7 +382,7 @@ function openPlayer(id, push = true) {
   }).join('');
   renderDock();
   $('#player-announcement').textContent = `${name(item)}, ${index + 1} / ${items.length}`;
-  document.title = `${name(item)} — Memento Food`;
+  syncTitle();
   if (push) updateHistory(first ? 'pushState' : 'replaceState', { player: true }, `#item/${id}`);
   if (first) $('#player-close').focus({ preventScroll: true });
   if (prevFocus) $(`[data-product-step="${prevFocus}"]`)?.focus({ preventScroll: true });
@@ -377,7 +406,7 @@ function closePlayer(back = true) {
   document.body.prepend($('#hearth'));
   $('#header-home').append(header);
   $('#dock-home').append(dock);
-  document.title = mainTitle;
+  syncTitle();
   if (location.hash.startsWith('#item/'))
     updateHistory(
       'replaceState',
@@ -964,9 +993,14 @@ function translate() {
     de: 'Position auf der Seite', es: 'Posición en la página'
   }[lang]);
   $('.return-home').setAttribute('aria-label', 'Memento Food · ' + t('toTop'));
-  $('#address').setAttribute('aria-label', 'Piazza Trento 12 · 33085 Maniago - Pordenone');
+  $('#address').setAttribute('aria-label', 'Piazza Trento 12 · 33085 Maniago PN');
   renderCatalog();
+  $('.hero-enter').setAttribute('aria-label', t('skip'));
+  $('#locale .enter').setAttribute('aria-label', t('follow'));
+  const sign = Ink.cue(lang);
+  $$('.enter').forEach(el => { el.innerHTML = sign; });
   renderDock();
+  onScroll();
   refreshBadge();
   updateHours();
   if (active) {
@@ -1088,7 +1122,31 @@ if (directItem && byId.has(directItem)) {
   openPlayer(directItem, false);
 } else if (location.hash) {
   const target = document.getElementById(location.hash.slice(1));
-  if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+  if (target) {
+    // A cold font swap can change the total height of 36 rows of dishes.
+    // Keep a deep link aligned until the initial layout settles, yielding
+    // immediately to any deliberate scroll or navigation.
+    const entryHash = location.hash;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const release = () => controller.abort();
+    for (const event of ['pointerdown','touchstart','keydown','wheel','hashchange']) {
+      window.addEventListener(event, release, { once:true, passive:true, signal });
+    }
+    function alignEntry() {
+      if (signal.aborted || active || location.hash !== entryHash) return;
+      target.scrollIntoView({ behavior:'instant', block:'start' });
+      refreshProgress();
+      onScroll();
+    }
+    alignEntry();
+    const stable = document.readyState==='complete' ? Promise.resolve() :
+      new Promise(resolve => window.addEventListener('load',resolve,{once:true}));
+    Promise.all([stable, document.fonts?.ready]).then(() => requestAnimationFrame(() => {
+      alignEntry();
+      release();
+    }));
+  }
 }
 onScroll();
 document.addEventListener('contextmenu', (e) => {if (!editable(e.target)) e.preventDefault()});

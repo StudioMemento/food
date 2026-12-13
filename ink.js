@@ -26,6 +26,11 @@ function svg(path,cls='',box='0 0 48 48',attr=''){
 }
 const mark=()=>svg(line,'ink-line','0 0 116 17','preserveAspectRatio="none"');
 const icon=(i)=>svg(paths[i],'ink-item');
-return {icon,mark};
+const flourish='M3 24Q29 13 74 14Q36 17 8 27ZM14 30C44 16 131 15 111 6C101 2 95 26 100 44L96 45Q90 15 102 5C108 -1 127 4 111 13C98 21 59 17 14 30ZM83 31Q89 33 98 43Q105 33 117 26Q105 41 100 51L96 52Z';
+function cue(lang='it'){
+  const word=({it:'Scorri',en:'Scroll',de:'Scrollen',es:'Desliza',fr:'Défilez'})[lang]||'Scorri';
+  return '<span class="mf-sign cue-2" aria-hidden="true"><span>'+word+'</span>'+svg(flourish,'ink-name','0 0 122 54')+'</span>';
+}
+return {icon,mark,cue};
 })();
 export { Ink };
