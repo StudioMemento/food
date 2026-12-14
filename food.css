@@ -1,4 +1,4 @@
-/* Memento Food · V16 */
+/* Memento Food · V17 */
 .mf-ink{display:block;flex:none;overflow:visible;pointer-events:none;stroke:none;fill:currentColor}
 .mf-nav,.mf-sign{--ink:#fff5e3;--goldink:#ffd18b;--hand:'Kaushan Script',cursive;--curve:cubic-bezier(.21,.72,.24,1)}
 .mf-nav{position:relative;display:grid;align-items:center;justify-items:center;container-type:inline-size;width:100%;isolation:isolate;pointer-events:none;color:var(--ink);-webkit-user-select:none;user-select:none;line-height:1.2}
@@ -171,11 +171,15 @@
  .card-details{margin:clamp(6px,1.9vw,13px) 0 0}
  .card-title{font-size:clamp(21px,5.75vw,39px);line-height:1.28;letter-spacing:-.038em}
  .card-title button{overflow-wrap:anywhere;hyphens:auto}
- .card-purchase{margin:clamp(7px,2.4vw,16px) 0 4px;gap:clamp(4px,1.7vw,12px)}
- .card-purchase .price{font:400 clamp(17px,4.7vw,27px)/1.4 var(--script);letter-spacing:-.036em}
+ .card-purchase{margin:clamp(7px,2.4vw,16px) 0 7px;gap:clamp(4px,1.7vw,12px)}
+ .card-purchase .price{font:400 clamp(20px,5.65vw,32px)/1.32 var(--script);letter-spacing:-.036em}
  .card-purchase .add-button{width:clamp(35px,9.3vw,42px);height:clamp(35px,9.3vw,42px)}
  .card-purchase .add-button .icon{width:18px;height:18px}
- .allergen-badges{max-width:100%;flex-wrap:wrap;row-gap:4px}
+ /* The ink gets smaller while the whole row remains a single tap target. */
+ .allergen-badges{position:relative;gap:4px;min-height:36px;margin-top:1px}
+ .allergen-badges::after{content:'';position:absolute;inset:-4px 0}
+ .allergen-badges span,.player .allergen-badges span{width:17px;height:17px;font-size:9px}
+ .allergen-badges .icon{width:17px;height:17px}
  .card-information,.card-ingredients{min-width:0}
  .card-ingredients{font-size:clamp(12px,3.2vw,16px);line-height:1.48;hyphens:auto;text-wrap:pretty;letter-spacing:-.018em}
  .card-ingredients li{padding-left:10px}
@@ -226,24 +230,6 @@
 body:has(.card-open:hover, .category-intro:hover, #wall:hover, .finish:hover, .social-tile:hover) > #heat-trail,
 #player #heat-trail { opacity:.55 }
 .card-details { position:relative; z-index:6 }
-#hearth { --page-pad:max(clamp(40px,7.5vw,114px),calc((100vw - 1440px) / 2)) }
-@media(max-width:1023px) {
-  #hearth { --page-pad:clamp(32px,6vw,68px) }
-}
-/* 10vw gutter + 8vw of low-intensity falloff. The grid stays at 80vw. */
-@media(max-width:760px),(max-width:1023px) and (max-height:600px) {
-  #hearth { --page-pad:18vw; mix-blend-mode:lighten }
-  /* The desktop still and startup glow never appear on phones. */
-  #hearth:not(.lit)::before, #hearth:not(.lit)::after { content:none; background:none }
-  #hearth canvas { display:block }
-  #hearth canvas[hidden] { display:none }
-}
-@media(orientation:landscape) and (max-height:600px) and (max-width:1023px) {
-  #player #hearth { --page-pad:calc(1.75 * max(4vw,env(safe-area-inset-left),env(safe-area-inset-right))) }
-}
-@media(orientation:landscape) and (max-height:600px) and (min-width:1024px) {
-  #hearth { --page-pad:max(4vw,env(safe-area-inset-left),env(safe-area-inset-right)) }
-}
 .hero-mark .hero-link { display:block; pointer-events:auto; transition:filter .35s }
 .category-copy .copy-inner { display:block }
 @media(hover:hover) and (pointer:fine){
@@ -395,12 +381,12 @@ body:has(.card-open:hover, .category-intro:hover, #wall:hover, .finish:hover, .s
   #player .player-heading h2{font-size:clamp(26px,min(7.85vw,4.58dvh),58px);letter-spacing:-.036em}
   #player .player-purchase{margin:clamp(6px,1.3dvh,14px) 0 0;gap:clamp(6px,1.25dvh,14px)}
   #player .player-ingredients ul{font-size:clamp(12.5px,min(3.55vw,1.88dvh),19px);line-height:1.45}
-  #player .player-ingredients .allergen-badges{margin-bottom:5px}
   .player .stage-arrow{z-index:7}
 }
 @media(max-width:760px) and (orientation:portrait){
   #player .brand{width:clamp(116px,39vw,174px)}
   #player .player-copy{width:80vw}
+  #player .player-purchase .price{font-size:clamp(27px,7.7vw,46px)}
   #player-close .icon{width:31px;height:31px}
   .player{--close-y:calc(var(--head) + env(safe-area-inset-top) - 8px);--copy-y:calc(var(--close-y) + 51px)}
 }
@@ -408,7 +394,7 @@ body:has(.card-open:hover, .category-intro:hover, #wall:hover, .finish:hover, .s
   .player{--close-y:calc(var(--head) + env(safe-area-inset-top) - 12px);--copy-y:calc(var(--close-y) + 47px)}
   #player .player-heading h2{font-size:min(7.3vw,4.35dvh)}
   #player .player-purchase{flex-direction:row;align-items:center;justify-content:flex-end;gap:7px}
-  #player .player-purchase .price{font-size:clamp(17px,5.25vw,25px)}
+  #player .player-purchase .price{font-size:clamp(19px,6vw,28px)}
   #player .player-ingredients ul{font-size:clamp(11px,2.1dvh,13px);line-height:1.36}
 }
 @media(orientation:landscape){
@@ -421,14 +407,22 @@ body:has(.card-open:hover, .category-intro:hover, #wall:hover, .finish:hover, .s
   .player .player-copy{top:var(--copy-y);grid-template-columns:29% 30%}
   #player .player-heading h2{font-size:clamp(18px,5.8dvh,31px);line-height:1.23}
   #player .player-purchase{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;margin:6px 0}
-  #player .player-purchase .price{font-size:min(5.2dvh,24px)}
+  #player .player-purchase .price{font-size:min(6dvh,28px)}
   #player .player-ingredients ul{font-size:clamp(10.5px,2.9dvh,14px);line-height:1.22;column-gap:5px}
   .player .stage-arrow{bottom:calc(var(--stage-bottom) - 12px)}
 }
 @media(orientation:landscape) and (max-height:390px){
   .player{--close-y:calc(var(--head) - 19px + env(safe-area-inset-top));--copy-y:calc(var(--close-y) + 36px)}
-  #player .player-ingredients .allergen-badges{margin:0 0 2px;min-height:20px}
+  #player .player-ingredients .allergen-badges{margin:2px 0 0;min-height:20px}
   #player .stage-prev{left:1vw}#player .stage-next{right:1vw}
+}
+/* Keep the longest ingredient lists and their allergen buttons clear of
+   both arrows when the phone is held horizontally. */
+@media(orientation:landscape) and (max-height:370px){
+  .player{--copy-y:calc(var(--close-y) + 27px)}
+  .player .stage-arrow{bottom:calc(var(--rail-bottom) + var(--rail-height) * .5 - 21px)}
+  #player .stage-prev{left:calc(50% - var(--rail-height) * 3.7 - 48px)}
+  #player .stage-next{right:calc(50% - var(--rail-height) * 3.7 - 48px)}
 }
 .sheet{background:linear-gradient(145deg,#160f09,#070604 55%);border-color:#f5ba773b}
 .sheet .sheet-heading{align-items:center;min-width:0}

@@ -162,7 +162,7 @@ function purchase(item, where) {
   return `<div class="${where}-purchase">${where === 'player' ? price + button : button + price}</div>`;
 }
 function allergenBadges(item) {
-  return `<button class="allergen-badges" data-allergens="${item.id}" aria-label="${esc(t('allergens') + ': ' + name(item))}">${item.allergens.length ? item.allergens.map((n) => `<span>${n}</span>`).join('') : icon('info')}</button>`;
+  return `<button class="allergen-badges" type="button" aria-haspopup="dialog" data-allergens="${item.id}" aria-label="${esc(t('allergens') + ': ' + name(item))}">${item.allergens.length ? item.allergens.map((n) => `<span>${n}</span>`).join('') : icon('info')}</button>`;
 }
 
 function renderCard(item) {
@@ -177,9 +177,9 @@ function renderCard(item) {
     <h3 class="card-title"><button data-open="${item.id}" aria-haspopup="dialog">${esc(name(item))}</button></h3>
     ${purchase(item, 'card')}
     <div class="card-information">
-      ${allergenBadges(item)}
       <ul class="card-ingredients">${ingredients(item)}</ul>
       ${serving(item)}
+      ${allergenBadges(item)}
     </div>
   </div>
  </article>`;
@@ -366,8 +366,8 @@ function openPlayer(id, push = true) {
       ${serving(item)}
     </div>
     <aside class="player-ingredients">
-      ${allergenBadges(item)}
       <ul>${ingredients(item)}</ul>
+      ${allergenBadges(item)}
     </aside>
   </div>`;
   rail.innerHTML = Array.from({ length: 7 }, (_, n) => {

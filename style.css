@@ -1,4 +1,4 @@
-/* Memento Food · 16 */
+/* Memento Food · 17 */
 :root {
   color-scheme: dark;
   --ivory: #fff6e6;
@@ -278,46 +278,47 @@ body:has(dialog[open]) #page-progress { visibility: hidden }
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-/* The fire layer moves into the top layer with the product dialog.
-   The probe resolves the CSS gutter including clamps and safe areas. */
+/* One persistent surface follows the menu and the full-screen product.
+   The hidden gutter ruler is for the pointer trail only. */
 #hearth {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 5;
   overflow: hidden;
+  mix-blend-mode: lighten;
 }
 #hearth canvas {
   width: 100%;
   height: 100%;
 }
 #hearth i {
+  position: absolute;
   width: var(--page-pad);
   height: 1px;
-  display: block;
-  position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0 auto auto 0;
   visibility: hidden;
 }
-#hearth:not(.lit)::before,
-#hearth:not(.lit)::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: var(--page-pad);
-  background: radial-gradient(ellipse at -22% 64%, #ef6e19b8, #8b2e0c42 37%, transparent 71%);
-}
-#hearth:not(.lit)::after {
-  right: 0;
-  left: auto;
-  transform: scaleX(-1);
+/* Static frame of the same shader, used only if WebGL is unavailable. */
+#hearth.still canvas {
+  visibility: hidden;
 }
 #hearth.still::before,
 #hearth.still::after {
-  background: url('assets/brand/ember.webp') left center / 100% 100% no-repeat;
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--reach);
+  background: url('assets/brand/ember-v17.webp') calc(-1 * var(--crop)) center / auto 100% no-repeat;
+  -webkit-mask-image: var(--feather);
+  mask-image: var(--feather);
+}
+#hearth.still::after {
+  left: auto;
+  right: 0;
+  background-position-x: calc(var(--crop) + 100%);
+  -webkit-mask-image: var(--feather-right);
+  mask-image: var(--feather-right);
 }
 .hero-mark {
   width: calc(var(--hero-span) * 0.388);
@@ -791,7 +792,9 @@ body:has(dialog[open]) #page-progress { visibility: hidden }
   gap: 5px;
   flex-wrap: wrap;
   min-height: 36px;
-  margin-bottom: 3px;
+  min-width: 44px;
+  max-width: 100%;
+  margin: 4px 0 0;
   color: #eed3a9;
 }
 .allergen-badges span {
@@ -929,9 +932,6 @@ dialog::backdrop {
   grid-column: 1;
   grid-row: 1;
   min-width: 0;
-}
-.player-ingredients .allergen-badges {
-  margin-bottom: 12px;
 }
 .stage-images {
   width: var(--stage-size);
@@ -1621,9 +1621,6 @@ footer {
     font-size: clamp(14px, 2.1vw, 18px);
     line-height: 1.55;
   }
-  .player-ingredients .allergen-badges {
-    margin-bottom: 5px;
-  }
   /* Leave the full natural height of the text above both views of the dish. */
   .player-content {
     display: grid;
@@ -1764,8 +1761,7 @@ footer {
   }
   .allergen-badges {
     gap: 4px;
-    margin-bottom: 3px;
-    min-height: 32px;
+    min-height: 36px;
   }
   .allergen-badges span {
     height: 21px;
@@ -1791,9 +1787,6 @@ footer {
   .player-ingredients ul {
     font-size: 13px;
     line-height: 1.54;
-  }
-  .player-ingredients .allergen-badges {
-    margin-bottom: 8px;
   }
   .stage-arrow {
     width: 36px;
@@ -1955,9 +1948,6 @@ footer {
   .player-heading h2 {
     font-size: 29px;
   }
-  .player-ingredients .allergen-badges {
-    margin-bottom: 3px;
-  }
 }
 @media (max-height: 700px) and (orientation: portrait) {
   :root {
@@ -2016,7 +2006,7 @@ footer {
     line-height: 1.1;
   }
   .player-ingredients .allergen-badges {
-    margin-bottom: 3px;
+    margin: 2px 0 0;
     min-height: 25px;
   }
   .stage-arrow {

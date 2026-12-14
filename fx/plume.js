@@ -227,18 +227,15 @@ export function mountPlume(motion) {
   const loop=host.querySelector('video');
   let onscreen=false, active=false, ready=false, raf=0, last=0, time=0;
   let live, sparks, loopUnavailable=false;
-  function fit() {
-    const w=Math.min(880,Math.round(host.clientWidth * Math.min(devicePixelRatio,1.6)));
-    if (!w) return;
+  // The hero has a fixed 11:10 ratio. Only its CSS box needs to resize.
+  // Leave the active vapour frame and sparks intact through orientation changes.
+  function sizeOnce() {
+    const w = Math.min(880, Math.max(528, Math.round(host.clientWidth * Math.min(devicePixelRatio,1.6))));
     for (const canvas of [surface,particles]) {
-      if (canvas.width!==w) {
-        canvas.width=w;
-        canvas.height=Math.round(w/1.1);
-      }
+      canvas.width = w;
+      canvas.height = Math.round(w / 1.1);
     }
   }
-  const resize=new ResizeObserver(fit);
-  resize.observe(host);
   function useLoop() {
     if (!active || loopUnavailable) return;
     if (!loop.src) loop.src=loop.dataset.src;
@@ -280,8 +277,8 @@ export function mountPlume(motion) {
       }
       return;
     }
-    fit();
     if (live===undefined) {
+      sizeOnce();
       try { live=simulation(surface,stencil); }
       catch { live=null; }
       try { sparks=sparkField(particles,stencil); }

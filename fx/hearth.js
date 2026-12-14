@@ -4,8 +4,9 @@ import { field } from './field.js';
 const compose = `
 uniform sampler2D past;
 uniform sampler2D future;
-uniform vec2 size;
-uniform float edge;
+// Horizontal coordinates are in units of one original ultrawide bank.
+uniform vec2 view;  // viewport width in bank units, then the cropped portion
+uniform vec2 fade;  // feather range in viewport units
 uniform float progress;
 uniform float time;
 const vec3 amber=vec3(.97647,.45098,.08627);
@@ -38,8 +39,8 @@ vec3 hearth(float x,float y,float side){
   float t=time;
   float fuelY=mix(.345,.44,side)+.04*sin(.59*t+side*2.35);
   float z=y-fuelY;
-  float aspect=clamp(edge*size.x/size.y,.192,.68);
-  vec2 p=vec2(x*aspect,y);
+  // Same turbulence and proportions as the original ultrawide composition.
+  vec2 p=vec2(x*.68,y);
   vec2 wind=vec2(7.7*side,.0);
   vec2 uv=vec2(mix(x*.48,1.-x*.48,side),y);
   vec3 streams=atlas(uv);
@@ -67,6 +68,10 @@ vec3 hearth(float x,float y,float side){
   float source=.23+.8*smoke+.32*pillar+.42*bloom;
   float flames=lift*(ribbon*(.14+.7*tendril)+rim*.20)*(1.-smoothstep(.31,.72,x));
   float heat=(.58*core+.32*body+.48*flames)*source;
+  // Bright tips can reach the cooler smoke as it curls. Roll off only those
+  // highlights when the core has moved outside the visible frame.
+  float excess=max(0.,heat-.245);
+  heat-=smoothstep(.17,.406,view.y)*excess*excess/(.215+excess);
   float haze=lift*bell((x-curl*.64)/.61)*smoke*(.23+.55*tendril);
   vec3 lit=ember*heat*.8+amber*heat*heat*.80+vec3(1.,.88,.55)*pow(heat,4.)*.42;
   vec3 ash=mix(vec3(.30,.16,.108),vec3(.35,.25,.19),smoothstep(.07,.45,z));
@@ -75,111 +80,159 @@ vec3 hearth(float x,float y,float side){
 }
 void main() {
   float dist=min(vUv.x,1.-vUv.x);
-  float x=dist/edge;
+  float x=view.y+dist*view.x;
   vec3 light=vec3(0.);
-  if(x<1.)light=hearth(x,vUv.y,step(.5,vUv.x));
-  // Subpixel quantization only in illuminated areas. Black remains exact black.
+  if(x<1.) light=hearth(x,vUv.y,step(.5,vUv.x))*(1.-smoothstep(fade.x,fade.y,dist));
   float peak=max(light.r,max(light.g,light.b));
   float dither=(hash(gl_FragCoord.xy)-.5)/255.;
   light=clamp(light+dither*smoothstep(.001,.02,peak),0.,1.);
   outColor=vec4(light,max(light.r,max(light.g,light.b)));
 }`;
 
-export function mountHearth(host, reduce, fine) {
-  const canvas = host.querySelector('canvas'),
-    probe = host.querySelector('i');
-  const gpu = graphics(canvas);
-  if (!gpu) {
-    host.classList.add('still');
-    return;
-  }
-  const { gl, program, buffer, draw, sample } = gpu;
-  const bake = program(field),
-    paint = program(compose);
-  const fields = [buffer(88, 112), buffer(88, 112)];
-  let raf = 0,
-    stamp = 0,
-    clock = 1.55,
-    next = -1,
-    edge,
-    width,
-    height,
-    ready = false;
-  const interval = 0.18;
-  function refresh(target, t) {
+function smooth(a,b,n) {
+  const x = Math.max(0, Math.min(1, (n-a)/(b-a)));
+  return x*x*(3-2*x);
+}
+
+// The 3840 × 1608 reference has 1200 px on each side of the 1440 px menu.
+// Both axes follow the same scale. Only the crop and a soft mask track the
+// space around the menu. The column breakpoints never change this mapping.
+function framing(w,h) {
+  const span = h * 1200 / 1608;
+  const margin = Math.max(
+    Math.min(.10*w,48), Math.min(.06*w,64),
+    Math.min(114,.16*(w-760)), (w-1440)/2
+  );
+  const open = smooth(.04,.64,margin/span) * smooth(680,2070,w);
+  const crop = (.406 * (1-open)) * span;
+  const start = margin * (.04 + .71*open);
+  const end = margin * (1.67 - .49*open);
+  const reach = Math.min(end,span-crop,w*.48);
+  return { w, h, span, crop, start, end, reach };
+}
+
+function poster(host, fit) {
+  const {crop,reach,start,end} = fit;
+  // Approximate smoothstep at quarter points for the static CSS fallback.
+  const stops = ['#000','#000d','#0008','#0002','transparent']
+    .map((c,i) => c+' '+(start+(end-start)*i/4)+'px').join(',');
+  host.style.setProperty('--reach',reach+'px');
+  host.style.setProperty('--crop',crop+'px');
+  host.style.setProperty('--feather','linear-gradient(to right,'+stops+')');
+  host.style.setProperty('--feather-right','linear-gradient(to left,'+stops+')');
+  host.classList.add('still');
+}
+
+function renderer(canvas,gpu) {
+  const {gl,program,buffer,draw,sample} = gpu;
+  const bake = program(field);
+  const paint = program(compose);
+  const fields = [buffer(88,112), buffer(88,112)];
+  const interval = .18;
+  let next = -1;
+  function refresh(target,t) {
     const u = bake(target);
-    gl.uniform1f(u.clockTime, t);
+    gl.uniform1f(u.clockTime,t);
     draw();
+  }
+  return (time,fit) => {
+    if (gl.isContextLost()) return;
+    if (next < 0) {
+      refresh(fields[0],time);
+      next = time + interval;
+      refresh(fields[1],next);
+    } else if (time >= next) {
+      fields.reverse();
+      next += interval;
+      refresh(fields[1],next);
+    }
+    const {w,span,crop,start,end,reach} = fit;
+    const u = paint();
+    sample(u.past,fields[0]);
+    sample(u.future,fields[1],1);
+    gl.uniform1f(u.time,time);
+    gl.uniform1f(u.progress,Math.max(0,1-(next-time)/interval));
+    gl.uniform2f(u.view,w/span,crop/span);
+    gl.uniform2f(u.fade,start/w,end/w);
+    // Keep the center transparent. Only the visible margins run the shader.
+    const n = Math.ceil(canvas.width*reach/w);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0,0,n,canvas.height);
+    draw();
+    gl.scissor(canvas.width-n,0,n,canvas.height);
+    draw();
+    gl.disable(gl.SCISSOR_TEST);
+  };
+}
+
+export function mountHearth(host,motion) {
+  const canvas = host.querySelector('canvas');
+  // Allocate just once. Resizing a WebGL drawing buffer clears its contents.
+  // Reserve enough samples for a maximized window and a rotated phone.
+  const dpr = Math.min(1.55,devicePixelRatio || 1);
+  const width = Math.max(host.clientWidth,screen.width) * dpr;
+  const height = Math.max(host.clientHeight,screen.height) * dpr;
+  canvas.width = Math.round(Math.min(1760,Math.max(800,width)));
+  canvas.height = Math.round(Math.min(1080,1440000/canvas.width,Math.max(816,height)));
+
+  let render, fit, raf = 0, last = 0, time = 1.55;
+  function paint(now,force=false) {
+    if (!render || !fit || document.hidden) return;
+    const delta = last ? Math.max(0,now-last) : 0;
+    if (!force && last && delta < 31) return;
+    if (!motion.matches) time += Math.min(.08,delta/1000);
+    last = now;
+    render(time,fit);
   }
   function frame(now) {
     raf = 0;
-    if (document.hidden || gl.isContextLost()) return;
-    if (!reduce) raf = requestAnimationFrame(frame);
-    const delta = stamp ? (now - stamp) * 0.001 : 0;
-    if (!reduce && stamp && delta < (fine ? 0.022 : 0.032)) return;
-    stamp = now;
-    const dt = Math.min(0.066, delta);
-    clock += dt;
-    if (next < 0) {
-      refresh(fields[0], clock);
-      next = clock + interval;
-      refresh(fields[1], next);
-    } else if (clock >= next) {
-      fields.reverse();
-      next += interval;
-      refresh(fields[1], next);
-    }
-    const u = paint();
-    sample(u.past, fields[0]);
-    sample(u.future, fields[1], 1);
-    gl.uniform1f(u.time, clock);
-    gl.uniform1f(u.progress, Math.max(0, 1 - (next - clock) / interval));
-    gl.uniform1f(u.edge, edge);
-    gl.uniform2f(u.size, width, height);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.enable(gl.SCISSOR_TEST);
-    const px = Math.ceil(canvas.width * edge);
-    gl.scissor(0, 0, px, canvas.height);
-    draw();
-    gl.scissor(canvas.width - px, 0, px, canvas.height);
-    draw();
-    gl.disable(gl.SCISSOR_TEST);
-    if (!ready) {
-      host.classList.remove('still');
-      host.classList.add('lit');
-      ready = true;
-    }
+    if (document.hidden || motion.matches || !render) return;
+    paint(now);
+    raf = requestAnimationFrame(frame);
   }
-  function resize() {
-    width = host.clientWidth;
-    height = host.clientHeight;
-    if (!width || !height) return;
-    const res = Math.min(devicePixelRatio, 1.35, Math.sqrt(1280000 / (width * height)), 1760 / width);
-    const w = Math.round(width * res),
-      h = Math.round(height * res);
-    if (w !== canvas.width || h !== canvas.height) {
-      canvas.width = w;
-      canvas.height = h;
-    }
-    edge = probe.getBoundingClientRect().width / width;
-    stamp = 0;
-    if (!raf) raf = requestAnimationFrame(frame);
+  function measure() {
+    const w=host.clientWidth, h=host.clientHeight;
+    if (!w || !h || (fit?.w===w && fit.h===h)) return;
+    fit = framing(w,h);
+    // Paint the new crop before compositing. No empty frame or time reset.
+    if (render) paint(performance.now(),true);
+    else poster(host,fit);
   }
-  function visible() {
+  function sync() {
     cancelAnimationFrame(raf);
-    raf = 0;
-    stamp = 0;
-    if (!document.hidden) resize();
+    raf = last = 0;
+    if (!render || document.hidden) return;
+    paint(performance.now(),true);
+    if (!motion.matches) raf = requestAnimationFrame(frame);
   }
-  const obs = new ResizeObserver(resize);
-  obs.observe(host);
-  obs.observe(probe);
-  document.addEventListener('visibilitychange', visible);
-  resize();
-  return () => {
-    cancelAnimationFrame(raf);
-    obs.disconnect();
-    document.removeEventListener('visibilitychange', visible);
-    gpu.dispose();
-  };
+  function start() {
+    let gpu;
+    try {
+      gpu = graphics(canvas);
+      if (gpu) render = renderer(canvas,gpu);
+    } catch (error) {
+      gpu?.dispose();
+      console.warn('Memento Food / hearth',error);
+    }
+    if (!render) {
+      if (fit) poster(host,fit);
+      return;
+    }
+    sync();
+    host.classList.remove('still');
+  }
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();
+    render = null;
+    sync();
+    if (fit) poster(host,fit);
+  });
+  canvas.addEventListener('webglcontextrestored',start);
+  motion.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('resize',measure,{passive:true});
+  new ResizeObserver(measure).observe(host);
+  start();
+  measure();
 }
