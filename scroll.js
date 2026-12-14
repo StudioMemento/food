@@ -1,19 +1,25 @@
-// The page owns the scroll position. Drag, keyboard and section jumps use
-// the same range, including the gallery and the final address panel.
+// A shared scroll indicator. Each sheet owns its scroll range and pointer.
 export function mountPageProgress() {
-  const track = document.getElementById('page-progress');
-  const fill = track.firstElementChild;
   const root = document.scrollingElement || document.documentElement;
+  return mountProgress(document.getElementById('page-progress'), root, document.body, true);
+}
+
+export function mountProgress(track, root, content, isPage = false) {
+  const fill = track.firstElementChild;
+  const target = isPage ? window : root;
+  const offset = () => isPage ? window.scrollY : root.scrollTop;
   const clamp = value => Math.max(0, Math.min(1, value));
   let span = 0, frame = 0, drag = null, last = -1;
   function paint() {
     frame = 0;
-    const y = window.scrollY;
-    document.body.classList.toggle('past-hero', y > innerHeight * .28);
+    const y = offset();
+    if (isPage) document.body.classList.toggle('past-hero', y > innerHeight * .28);
     // Browsers can round the maximum scroll offset to a fractional CSS pixel.
     const ratio = !span ? 0 : y >= span - .75 ? 1 : clamp(y / span);
     if (ratio === last) return;
-    fill.style.transform = 'translate3d(' + (100 * ratio - 100) + '%,0,0)';
+    // A small luminous start also signals overflow before the first swipe.
+    const tip = isPage ? 0 : 34 * (1 - ratio) ** 4;
+    fill.style.transform = 'translate3d(calc(' + (100 * ratio - 100) + '% + ' + tip + 'px),0,0)';
     const percent = Math.round(ratio * 100);
     if (percent !== Math.round(last * 100)) track.setAttribute('aria-valuenow', String(percent));
     last = ratio;
@@ -23,23 +29,31 @@ export function mountPageProgress() {
   }
   function measure() {
     const next = Math.max(0, root.scrollHeight - root.clientHeight);
-    const atEnd = last === 1 && !drag && window.scrollY >= Math.min(span,next) - 1;
+    const atEnd = isPage && last === 1 && !drag && window.scrollY >= Math.min(span,next) - 1;
     const changed = span !== next;
     span = next;
+    if (!isPage) {
+      const hidden = span < 2;
+      if (track.hidden !== hidden) track.hidden = hidden;
+      const tabIndex = hidden ? -1 : 0;
+      if (root.tabIndex !== tabIndex) root.tabIndex = tabIndex;
+    }
     // Keep the address in view after a phone rotation or a late font swap.
     if (changed && atEnd && span) jump(span);
     else queue();
   }
   const resize = new ResizeObserver(measure);
-  resize.observe(document.body);
+  resize.observe(content);
   resize.observe(root);
-  window.addEventListener('resize', measure, { passive: true });
-  window.addEventListener('pageshow', measure);
-  window.addEventListener('scroll', queue, { passive: true });
-  document.fonts?.ready.then(measure);
+  if (isPage) {
+    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('pageshow', measure);
+    document.fonts?.ready.then(measure);
+  }
+  target.addEventListener('scroll', queue, { passive: true });
 
   function jump(y) {
-    window.scrollTo({ top: Math.min(span, Math.max(0,y)), behavior: 'instant' });
+    target.scrollTo({ top: Math.min(span, Math.max(0,y)), behavior: 'instant' });
     queue();
   }
   function seek(x) {
@@ -86,7 +100,7 @@ export function mountPageProgress() {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const step = Math.max(40, root.clientHeight * .1);
     const page = root.clientHeight * .88;
-    const y = window.scrollY;
+    const y = offset();
     const target = {
       Home: 0, End: span, PageUp: y - page, PageDown: y + page,
       ArrowLeft: y - step, ArrowRight: y + step,

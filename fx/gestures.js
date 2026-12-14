@@ -28,7 +28,7 @@ export function mountTouchSparks(motion) {
   }
   function burst(e,trail) {
     if (motion.matches || e.pointerType !== 'touch' || !e.isPrimary || !Element.prototype.animate) return;
-    if (e.target.closest?.('input,textarea,select')) return;
+    if (e.target.closest?.('input,textarea,select,.sheet')) return;
     const now = performance.now();
     if (trail && now - lastMove < 78) return;
     lastMove = now;

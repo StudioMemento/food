@@ -1,3 +1,4 @@
+import { setSheet } from './sheets.js';
 import { Ink } from './ink.js';
 import { ui, localizeCatalog, locales, allergenWords } from './i18n.js';
 import { initCatalogPreview } from './catalog-preview.js';
@@ -637,14 +638,10 @@ function addItem(id) {
   saveCart();
   toast(t('added'));
 }
-function dialogHeading(title, id) {
-  return `<div class="sheet-heading"><h2 id="${id}">${esc(title)}</h2><button class="icon-button" data-close-dialog aria-label="${t('close')}">${icon('close')}</button></div>`;
-}
 function openCart() {
   clearTimeout(toastTimer);
   $('#toast').classList.remove('visible');
   renderCart();
-  cartDialog.showModal();
 }
 function rowDescription(row) {
   const i = byId.get(row.id),
@@ -659,9 +656,7 @@ function renderCart() {
   const oldFocus = document.activeElement;
   const previous = cartDialog.querySelectorAll('button');
   const focusIndex = Array.from(previous).indexOf(oldFocus);
-  const y = cartDialog.open ? $('.cart-lines', cartDialog)?.scrollTop || 0 : 0;
-  cartDialog.innerHTML =
-    dialogHeading(t('cartTitle'), 'cart-title') +
+  const content =
     (cart.length
       ? `
   <div class="cart-lines">${cart
@@ -693,8 +688,7 @@ function renderCart() {
     </div>
   </div>`
       : `<div class="cart-empty">${icon('bag')}<p>${t('empty')}</p></div><button class="primary-button" data-browse>${t('browse')} ${icon('right')}</button>`);
-  const lines = $('.cart-lines', cartDialog);
-  if (lines) lines.scrollTop = y;
+  setSheet(cartDialog,t('cartTitle'),t('close'),content);
   if (cartDialog.open && focusIndex >= 0) {
     const next = $$('button', cartDialog);
     (next[focusIndex] || next[0])?.focus({ preventScroll: true });
@@ -705,10 +699,23 @@ function editRow(index) {
   if (!row) return;
   editKey = rowKey(row);
   const item = byId.get(row.id);
-  editDialog.innerHTML =
-    dialogHeading(name(item), 'edit-title') +
-    `<form id="edit-form">${row.qty>1?'<p>'+t('editingAll')+'</p>':''}${isDouble(item) ? `<label class="field-label" for="variant">${t('variant')}</label><select id="variant" name="variant"><option value="standard" ${row.variant === 'standard' ? 'selected' : ''}>${t('standard')} · ${money(item.priceCents)}</option><option value="double" ${row.variant === 'double' ? 'selected' : ''}>${t('double')} · ${money(item.priceCents + 400)}</option></select>` : ''}<h3>${t('ingredients')}</h3><p>${t('removeIntro')}</p><div class="editor-list">${item.ingredients[lang].map((v, i) => `<label><input type="checkbox" name="ingredient" value="${i}" ${row.removed.includes(i) ? '' : 'checked'}>${esc(v)}</label>`).join('')}</div><label class="field-label" for="item-note">${t('note')}</label><textarea id="item-note" name="note" maxlength="180" placeholder="${t('notesPlaceholder')}">${esc(row.note)}</textarea><div class="cart-total"><span>${t('quantity')}</span><strong>${row.qty}</strong></div><button class="primary-button" type="submit">${t('save')}</button><button class="secondary-button" type="button" data-close-dialog>${t('cancel')}</button></form>`;
-  editDialog.showModal();
+  const content = `<form id="edit-form">
+      <div class="editor-main">${row.qty>1?'<p>'+t('editingAll')+'</p>':''}${isDouble(item) ? `
+        <label class="field-label" for="variant">${t('variant')}</label>
+        <select id="variant" name="variant"><option value="standard" ${row.variant === 'standard' ? 'selected' : ''}>${t('standard')} · ${money(item.priceCents)}</option><option value="double" ${row.variant === 'double' ? 'selected' : ''}>${t('double')} · ${money(item.priceCents + 400)}</option></select>` : ''}
+        <h3>${t('ingredients')}</h3><p>${t('removeIntro')}</p>
+      <div class="editor-list">${item.ingredients[lang].map((v, i) => `<label><input type="checkbox" name="ingredient" value="${i}" ${row.removed.includes(i) ? '' : 'checked'}>${esc(v)}</label>`).join('')}</div></div>
+      <div class="editor-note">
+        <label class="field-label" for="item-note">${t('note')}</label>
+        <textarea id="item-note" name="note" maxlength="180" placeholder="${t('notesPlaceholder')}">${esc(row.note)}</textarea>
+        <div class="cart-total"><span>${t('quantity')}</span><strong>${row.qty}</strong></div>
+        <div class="cart-buttons">
+          <button class="primary-button" type="submit">${t('save')}</button>
+          <button class="secondary-button" type="button" data-close-dialog>${t('cancel')}</button>
+        </div>
+      </div>
+    </form>`;
+  setSheet(editDialog,name(item),t('close'),content);
 }
 editDialog.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -751,16 +758,14 @@ function showSummary() {
   const total = money(cart.reduce((sum, row) => sum + priceOf(row) * row.qty, 0));
   infoDialog.classList.remove('allergen-modal');
   infoDialog.classList.add('summary-modal');
-  infoDialog.innerHTML =
-    dialogHeading(t('orderTitle'), 'modal-title') +
+  const content =
     `<p class="demo-message">${t('demoMessage')}</p>
-    <ul id="order-summary" tabindex="0" aria-label="${t('orderTitle')}">${lines}</ul>
-    <div class="summary-total"><span>${t('total')}</span><strong>${total}</strong></div>
+    <ul id="order-summary" aria-label="${t('orderTitle')}">${lines}</ul>
+    <div class="summary-foot"><div class="summary-total"><span>${t('total')}</span><strong>${total}</strong></div>
     <a class="primary-button" data-studio href="${esc(config.website)}" target="_blank" rel="noopener noreferrer">
       ${t('site')}${icon('outward')}
-    </a>`;
-  infoDialog.showModal();
-  infoDialog.scrollTop = 0;
+    </a></div>`;
+  setSheet(infoDialog,t('orderTitle'),t('close'),content);
 }
 const allergenDetail = {
   it: [
@@ -865,14 +870,23 @@ function showAllergens(id) {
   }).join('');
   infoDialog.classList.remove('summary-modal');
   infoDialog.classList.add('allergen-modal');
-  infoDialog.innerHTML = dialogHeading(name(item),'modal-title') +
-    `<h3>${esc(t('allergens'))}</h3>
-      ${featured ? '<ul class="allergen-legend quick-list">'+featured+'</ul>' : '<p>'+empty+'</p>'}
-      <p class="allergen-footnote">${help}</p>
-      <p>${esc(t('allergenNote'))}</p>
-      <details><summary>${list}</summary><ol class="allergen-legend">${full}</ol><p>${star}</p></details>`;
-  infoDialog.showModal();
-  infoDialog.scrollTop = 0;
+  const content = `
+    <div class="allergen-main">
+      <section>
+        <h3>${esc(t('allergens'))}</h3>
+        ${featured ? '<ul class="allergen-legend quick-list">'+featured+'</ul>' : '<p>'+empty+'</p>'}
+      </section>
+      <div class="allergen-note">
+        <p class="allergen-footnote">${help}</p>
+        <p>${esc(t('allergenNote'))}</p>
+      </div>
+    </div>
+    <details>
+      <summary>${list}${icon('down')}</summary>
+      <ol class="allergen-legend">${full}</ol>
+      <p>${star}</p>
+    </details>`;
+  setSheet(infoDialog,name(item),t('close'),content);
 }
 [cartDialog, editDialog, infoDialog].forEach((dialog) => {
   dialog.addEventListener('click', (e) => {

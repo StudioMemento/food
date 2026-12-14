@@ -1,4 +1,4 @@
-/* Memento Food · V17 */
+/* Memento Food · V18 */
 .mf-ink{display:block;flex:none;overflow:visible;pointer-events:none;stroke:none;fill:currentColor}
 .mf-nav,.mf-sign{--ink:#fff5e3;--goldink:#ffd18b;--hand:'Kaushan Script',cursive;--curve:cubic-bezier(.21,.72,.24,1)}
 .mf-nav{position:relative;display:grid;align-items:center;justify-items:center;container-type:inline-size;width:100%;isolation:isolate;pointer-events:none;color:var(--ink);-webkit-user-select:none;user-select:none;line-height:1.2}
@@ -54,7 +54,6 @@
 .primary-button,.secondary-button{font-size:22px}
 .primary-button{border-radius:0;background:var(--gold);mask:center/100% 100% no-repeat url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgNjIiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTQgMTlMMjEgMTRMMTAgMTRMMzUgMTBMMTYgMTBDNjAgNCAxNzYgMiAyMjkgNEwyMTcgN0wyNDUgN0wyNDAgMTJMMjUzIDEwTDI0NSAxNkwyNTIgMTZMMjM5IDIxTDI0OSAyMUwyNDQgMjhMMjU1IDI3TDI0MCAzMkwyNDUgMzNMMjQyIDM2TDI0OSAzN0wyMzMgNDFMMjQ4IDQxTDIyMyA0NkwyMzYgNDVMMjI0IDQ4TDI0NCA0N0wyMDAgNTNMMjMyIDUwQzE2MiA1OSA1OCA1MSA5IDU5TDI2IDU0TDUgNTVMMTEgNTJMMCA1MUwyMSA0OEw5IDQ4TDE3IDQ0TDQgNDVMOCA0MUwwIDM5TDkgMzRMMyAzMkwxNCAyOEwxIDI5TDIxIDI0TDcgMjNMMTQgMjBaTTE1IDYwUTc3IDUzIDEzMCA1NlE2OSA1NyAxNSA2MFpNMjUgN1ExMjEgLTEgMTc3IDJROTAgMiAyNSA3WiIvPjwvc3ZnPg==')}
 .secondary-button{border-radius:0;border:0}
-.sheet-heading h2{font-family:var(--script);font-weight:400;letter-spacing:-.026em}
 .hero{--hero-span:min(94svh,106vw,1120px);--center-y:47.7%}
 .hero-mark{width:min(33.5svh,32vw,435px);z-index:1}
 .mf-sign{display:inline-grid;place-items:center;position:relative;color:#ffd390;filter:drop-shadow(0 0 3px #ff852972) drop-shadow(0 0 10px #ff590d40);animation:mf-invite 3.5s ease-in-out infinite;transform-origin:50% 65%;transition:filter .36s var(--curve);pointer-events:none}
@@ -76,7 +75,7 @@
   --ember-rest:0 0 4px #ffae4d57,0 0 12px #fb670f4d,0 0 27px #ef480526;
 }
 .category-copy h2,.venue-section h2,#social-title,.card-title button,.player-heading h2,
-.social-section .social-tile span,.shop-block #address strong,.shop-block #phone,.sheet-heading h2 {
+.social-section .social-tile span,.shop-block #address strong,.shop-block #phone {
   color:#ffeabc;
   text-shadow:var(--incandescence);
   transition:color .34s ease,filter .42s ease,text-shadow .46s ease;
@@ -88,7 +87,7 @@
 .shop-block #address strong,.shop-block #phone,.social-section .social-tile span{
   color:#ffe3ab;text-shadow:var(--ember-rest)
 }
-.category-copy h2,.venue-section h2,#social-title,.sheet-heading h2{
+.category-copy h2,.venue-section h2,#social-title{
   transform:rotate(-2.2deg); transform-origin:0 50%;
   width:max-content;overflow-wrap:anywhere;line-height:1.28
 }
@@ -216,9 +215,6 @@
 .allergen-badges span::before{content:'';position:absolute;inset:-1px;opacity:.5;background:var(--gold);mask:center/contain no-repeat url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA0OCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMzQgNUMxNiAwIDEgMTQgMyAyOFE2IDQ2IDMwIDQyQzUxIDM5IDU0IDcgMjggNkMxMSA0IDIgMjEgNyAzMlExIDEzIDIxIDEwQzUxIDQgNDcgMzkgMjMgMzlDMSA0MCAwIDkgMjkgNlpNMTQgNDJRNDIgNDkgNDggMjJRNDcgNDcgMTQgNDJaIi8+PC9zdmc+')}
 .allergen-badges:is(:hover,:focus-visible) span::before{opacity:1}
 :is(.row-actions,.quantity,.add-button) use{stroke:none;fill:currentColor}
-.cart-row-main h3,.sheet-content h3,.cart-total strong,.quantity output{font-family:var(--script);font-weight:400}
-.quantity{border:0;font-size:19px}
-.sheet .cart-row-main h3{line-height:1.28}
 .thumb-center .flip{stroke:none;fill:currentColor;filter:drop-shadow(0 0 4px #ff8e2955)}
 /* Keep the edge fire and the cursor on separate layers. Lighten selects
    the brighter channel instead of adding light on top of existing highlights. */
@@ -423,36 +419,6 @@ body:has(.card-open:hover, .category-intro:hover, #wall:hover, .finish:hover, .s
   .player .stage-arrow{bottom:calc(var(--rail-bottom) + var(--rail-height) * .5 - 21px)}
   #player .stage-prev{left:calc(50% - var(--rail-height) * 3.7 - 48px)}
   #player .stage-next{right:calc(50% - var(--rail-height) * 3.7 - 48px)}
-}
-.sheet{background:linear-gradient(145deg,#160f09,#070604 55%);border-color:#f5ba773b}
-.sheet .sheet-heading{align-items:center;min-width:0}
-.sheet-heading h2{min-width:0;max-width:calc(100% - 40px + .45em);padding-right:.40em;margin-right:-.20em;hyphens:auto}
-.sheet-heading .icon-button{position:relative;flex:0 0 44px}
-.sheet .primary-button,.sheet .secondary-button{font-size:clamp(17px,2vw,22px);font-weight:400;line-height:1.38}
-.sheet .primary-button{padding:16px 27px;min-height:56px;border:0}
-.sheet .summary-total strong{font:400 31px/1.26 var(--script)}
-#privacy-dialog{width:min(92vw,565px);padding:clamp(20px,4.9vw,36px)}
-#privacy-dialog .sheet-heading{margin-bottom:17px}
-#privacy-dialog .policy-body{padding:0}
-#privacy-dialog .policy-body p{margin:0 0 .85em;font-size:clamp(15px,1.22vw,17px);line-height:1.5;color:#eee4d9;text-wrap:pretty}
-#privacy-dialog .policy-body p:last-child{margin:0}
-#privacy-dialog .policy-body a{overflow-wrap:anywhere;letter-spacing:-.02em}
-#info-dialog.allergen-modal:not(:has(details[open])){max-width:575px}
-.allergen-modal h3{margin-bottom:10px}
-.allergen-modal .allergen-footnote{margin:15px 0 4px;color:#ffdea0}
-.allergen-modal details{margin-top:17px;border-top:1px solid var(--line)}
-.allergen-modal summary{padding:14px 0 5px;color:var(--ivory);font-size:15px;cursor:pointer}
-.allergen-modal summary::marker{color:var(--gold)}
-.allergen-modal .quick-list li{grid-template-columns:30px 1fr;padding:8px 0;font-size:16px}
-.allergen-modal .quick-list li strong{color:var(--ivory)}
-.cart-row-main h3{padding-right:.22em}
-#order-summary li>span:nth-child(2){overflow-wrap:anywhere}
-@media(max-width:599px){
- .sheet #edit-title,.sheet #modal-title,#privacy-dialog h2{font-size:clamp(26px,7.3vw,38px)}
- #cart-dialog .cart-buttons .secondary-button{font-size:18px}
- .sheet .allergen-legend.quick-list li{grid-template-columns:28px minmax(0,1fr)}
- .allergen-modal .quick-list li strong{grid-column:2}
- .sheet .primary-button{min-height:54px;padding-inline:24px}
 }
 /* Keep the language options clear of the close control at narrow widths. */
 #player #topbar{z-index:42}

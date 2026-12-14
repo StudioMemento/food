@@ -1,3 +1,4 @@
+import { setSheet } from './sheets.js';
 // Two short notices. The menu stores only the cart and the selected language.
 const copy = {
   it: {
@@ -78,12 +79,8 @@ export function initPrivacy({config, lang}) {
   document.addEventListener('memento-language', e => localize(e.detail));
   links.forEach((button,i) => button.addEventListener('click', () => {
     const key = button.dataset.policy;
-    panel.innerHTML = `<div class="sheet-heading">
-      <h2 id="privacy-title">${words.labels[i]}</h2>
-      <button class="icon-button" data-close-dialog aria-label="${words.labels[2]}" autofocus>
-        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
-      </button></div><div class="policy-body"></div>`;
-    const content = panel.querySelector('.policy-body');
+    const content = document.createElement('div');
+    content.className = 'policy-body';
     for (const paragraph of words[key]) {
       const row = document.createElement('p');
       row.textContent = paragraph;
@@ -95,8 +92,7 @@ export function initPrivacy({config, lang}) {
       mail.textContent = config.email;
       content.lastElementChild.append(' ',mail,'.');
     }
-    panel.showModal();
-    panel.scrollTop = 0;
+    setSheet(panel, words.labels[i], words.labels[2], content);
   }));
   panel.addEventListener('click', e => {
     if (e.target !== panel) return;
